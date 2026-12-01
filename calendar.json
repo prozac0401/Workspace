@@ -2053,10 +2053,10 @@
     },
     "2004": {
       "year": 2004,
-      "snapshotId": "6dfad661-1ac5-44c8-9c51-291b10d2d4f6",
+      "snapshotId": "6a959611-2798-4726-b9ca-52c7a18f561f",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:39.894Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:37.017Z",
       "monthResults": [
         {
           "month": 1,
@@ -2251,10 +2251,10 @@
     },
     "2005": {
       "year": 2005,
-      "snapshotId": "5d8f610b-d89e-476b-9924-70448bdaf271",
+      "snapshotId": "802cffa3-ef11-463a-a6ae-0c37af08e336",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:40.497Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:38.045Z",
       "monthResults": [
         {
           "month": 1,
@@ -2449,10 +2449,10 @@
     },
     "2006": {
       "year": 2006,
-      "snapshotId": "b000cf94-d297-4e06-a6f8-4f1c7405fbcb",
+      "snapshotId": "1e6e0e72-41bb-40a4-b8e6-eff4ed3ad523",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:41.340Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:39.677Z",
       "monthResults": [
         {
           "month": 1,
@@ -2640,10 +2640,10 @@
     },
     "2007": {
       "year": 2007,
-      "snapshotId": "dde117f2-cca7-4417-aed0-fc32f6bc7e5d",
+      "snapshotId": "7e03e177-5b60-4081-b40d-d78bd2aa5cf0",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:41.946Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:40.563Z",
       "monthResults": [
         {
           "month": 1,
@@ -2831,10 +2831,10 @@
     },
     "2008": {
       "year": 2008,
-      "snapshotId": "f6ab7ade-3423-4f0b-a42e-17d81f69af4c",
+      "snapshotId": "d19f1ebe-7ac9-44d3-9728-bc94765695c6",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:42.553Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:41.513Z",
       "monthResults": [
         {
           "month": 1,
@@ -3015,10 +3015,10 @@
     },
     "2009": {
       "year": 2009,
-      "snapshotId": "ee367c02-917a-4087-8683-c249cd068f5e",
+      "snapshotId": "2251d6d4-1bca-4bbe-878d-4960ebba5d6e",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:43.181Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:42.443Z",
       "monthResults": [
         {
           "month": 1,
@@ -3199,10 +3199,10 @@
     },
     "2010": {
       "year": 2010,
-      "snapshotId": "9999fe35-4b34-4855-8c70-b8abe99fd21e",
+      "snapshotId": "6f174622-07c2-43e0-b0f1-2078a65251af",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:43.790Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:43.684Z",
       "monthResults": [
         {
           "month": 1,
@@ -3383,10 +3383,10 @@
     },
     "2011": {
       "year": 2011,
-      "snapshotId": "16d41614-e480-4a19-b94b-c6f26b0ab63a",
+      "snapshotId": "8d5f5d3c-fcfb-445b-a8fa-75df707b43e0",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:44.400Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:44.658Z",
       "monthResults": [
         {
           "month": 1,
@@ -3567,10 +3567,10 @@
     },
     "2012": {
       "year": 2012,
-      "snapshotId": "60b4df9e-198a-4e9f-bf74-757b6431b2b9",
+      "snapshotId": "212a2f13-9b09-44cd-851f-adc8db54417c",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:45.007Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:45.793Z",
       "monthResults": [
         {
           "month": 1,
@@ -3765,10 +3765,10 @@
     },
     "2013": {
       "year": 2013,
-      "snapshotId": "02e4197d-1a69-47c9-a8e7-84b0caed3a30",
+      "snapshotId": "d7883a5f-46f5-4060-a197-12d6434ab5c2",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:45.615Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:46.901Z",
       "monthResults": [
         {
           "month": 1,
@@ -3956,10 +3956,10 @@
     },
     "2014": {
       "year": 2014,
-      "snapshotId": "caa1cb96-ddf8-47b1-9703-f38d5a7f4f78",
+      "snapshotId": "a0081342-a1d6-4824-9645-1d6fe15f4a54",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:46.223Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:47.888Z",
       "monthResults": [
         {
           "month": 1,
@@ -4161,10 +4161,10 @@
     },
     "2015": {
       "year": 2015,
-      "snapshotId": "5a40fa2d-f161-4388-80f4-afb9a2b35a62",
+      "snapshotId": "843cd72b-a8e0-4a94-b145-370ed22c19c9",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:46.831Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:49.163Z",
       "monthResults": [
         {
           "month": 1,
@@ -4359,10 +4359,10 @@
     },
     "2016": {
       "year": 2016,
-      "snapshotId": "e02296a3-0a20-4a82-8686-17d9efbc6e02",
+      "snapshotId": "d4e12fb2-7578-468e-aa59-fb0e059111dd",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:47.439Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:50.364Z",
       "monthResults": [
         {
           "month": 1,
@@ -4571,10 +4571,10 @@
     },
     "2017": {
       "year": 2017,
-      "snapshotId": "ead6bb28-1fa6-4631-8300-fd2f4d3c1803",
+      "snapshotId": "026f5a64-ed32-4e6c-8a3c-d391cf6a1543",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:48.044Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:51.595Z",
       "monthResults": [
         {
           "month": 1,
@@ -4790,10 +4790,10 @@
     },
     "2018": {
       "year": 2018,
-      "snapshotId": "409f5947-89c8-4b7f-88da-019fbb862104",
+      "snapshotId": "d4a1e0b8-1e39-4f6c-b8b3-d1b9ccee24e9",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:48.654Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:53.135Z",
       "monthResults": [
         {
           "month": 1,
@@ -5002,10 +5002,10 @@
     },
     "2019": {
       "year": 2019,
-      "snapshotId": "8bab5636-e7f3-40b8-ae87-438b6226f3c2",
+      "snapshotId": "06dfbad9-baa7-4ea9-b0a8-123ba972f4a9",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:49.283Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:54.476Z",
       "monthResults": [
         {
           "month": 1,
@@ -5200,10 +5200,10 @@
     },
     "2020": {
       "year": 2020,
-      "snapshotId": "004bfe13-ec4a-4121-9366-87595410b645",
+      "snapshotId": "ed420220-c46c-4d07-803e-f8f2e1b7ccd0",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:49.939Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:55.474Z",
       "monthResults": [
         {
           "month": 1,
@@ -5412,10 +5412,10 @@
     },
     "2021": {
       "year": 2021,
-      "snapshotId": "87d8405f-d7bc-4a44-ae02-021e85d70154",
+      "snapshotId": "1d685049-876f-4193-9097-2261ff070da1",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:50.543Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:56.517Z",
       "monthResults": [
         {
           "month": 1,
@@ -5624,10 +5624,10 @@
     },
     "2022": {
       "year": 2022,
-      "snapshotId": "b38d986d-0edd-4d26-a064-23697902fe65",
+      "snapshotId": "76645615-fb24-4fa2-b6a3-ebaf10383928",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:51.149Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:57.705Z",
       "monthResults": [
         {
           "month": 1,
@@ -5843,10 +5843,10 @@
     },
     "2023": {
       "year": 2023,
-      "snapshotId": "a8401b33-ba21-4856-a6df-3888de69f96b",
+      "snapshotId": "46904092-de35-405f-9bf8-abc66c1b3636",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:51.755Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:58.794Z",
       "monthResults": [
         {
           "month": 1,
@@ -6055,10 +6055,10 @@
     },
     "2024": {
       "year": 2024,
-      "snapshotId": "63ef8a06-67c5-4fb7-a8cf-6c2a56f56554",
+      "snapshotId": "7a3f47eb-6cf5-468f-8b40-d7cbba83413e",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:52.360Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:59.980Z",
       "monthResults": [
         {
           "month": 1,
@@ -6274,10 +6274,10 @@
     },
     "2025": {
       "year": 2025,
-      "snapshotId": "f2b51739-1229-4ab8-9a55-d8947191ba01",
+      "snapshotId": "adc7ca37-e8d7-4e26-9172-ffdead87c3a6",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:52.963Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:01:01.495Z",
       "monthResults": [
         {
           "month": 1,
@@ -6500,10 +6500,10 @@
     },
     "2026": {
       "year": 2026,
-      "snapshotId": "602aa729-2e7f-41dd-bd77-c9fc7b6de644",
+      "snapshotId": "df1ce2f5-a718-4a8e-b9a4-11ec1ee3f05b",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:25.090Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:05.235Z",
       "monthResults": [
         {
           "month": 1,
@@ -6740,10 +6740,10 @@
     },
     "2027": {
       "year": 2027,
-      "snapshotId": "4c456815-ce97-42f4-98b7-933dca88fe14",
+      "snapshotId": "51f73bb7-cf7c-4601-a28e-40d4cc5fdd9b",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:26.515Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:00:06.947Z",
       "monthResults": [
         {
           "month": 1,
@@ -6994,10 +6994,10 @@
     },
     "2028": {
       "year": 2028,
-      "snapshotId": "abcc7685-51ee-45f1-b357-06e204883821",
+      "snapshotId": "10790695-69d2-40b5-843b-2bc4a0b591a8",
       "status": "ready",
       "complete": true,
-      "lastSuccessfulFetchAt": "2026-11-01T10:26:53.567Z",
+      "lastSuccessfulFetchAt": "2026-12-01T21:01:02.636Z",
       "monthResults": [
         {
           "month": 1,
