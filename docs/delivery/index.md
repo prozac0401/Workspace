@@ -10,9 +10,11 @@
 
 [2026-10-07 공개 문구 정리](public-wording-20261007.md)에서 경고·면책·그림 표기 제거와 실제 게시 확인 결과를 읽을 수 있습니다.
 
-현재 공개된 설치 파일과 당시 확인 기록을 구분해 안내합니다. 기존 도구는 **2026-10-05에 GitHub의 배포 페이지를 확인한 결과**입니다. 오피스 자동화 도구 0.3.1은 **2026-10-06의 공개 릴리스와 다운로드 확인**을 추가했습니다. 업무 책갈피는 **2026-10-06의 0.2.10 공개 릴리스 확인**과 별도로 **2026-10-16에 0.2.14 정식 릴리스·검증 근거를 확인**했습니다. [0.2.14 안내 갱신 기록](bookmark-0214-document-review-20261016.md) · [기존 호환성 안내 기록](bookmark-0213-document-review-20261015.md)에서 문서 검증과 Pages 반영 상태를 구분합니다. 내려받은 파일 관리는 **2026-10-06에 게시된 0.2.1 정식 릴리스**를 **2026-10-12에 확인**해 반영했습니다.
+현재 공개된 설치 파일과 당시 확인 기록을 구분해 안내합니다. 기존 도구는 **2026-10-05에 GitHub의 배포 페이지를 확인한 결과**입니다. 오피스 자동화 도구는 **2026-12-11(KST)**에 0.3.2 안내로 갱신했습니다. 업무 책갈피는 **2026-10-06의 0.2.10 공개 릴리스 확인**과 별도로 **2026-10-16에 0.2.14 정식 릴리스·검증 근거를 확인**했습니다. [0.2.14 안내 갱신 기록](bookmark-0214-document-review-20261016.md) · [기존 호환성 안내 기록](bookmark-0213-document-review-20261015.md)에서 문서 검증과 Pages 반영 상태를 구분합니다. 내려받은 파일 관리는 **2026-10-06에 게시된 0.2.1 정식 릴리스**를 **2026-10-12에 확인**해 반영했습니다.
 
 업무 책갈피 **0.2.22 정식판**은 **2026-11-27 08:48(KST)**에 공개됐습니다. [옮긴 파일·폴더의 위치를 다시 지정](../tools/bookmark/index.md#repair)하거나 [일반 웹페이지의 주소를 수정](../tools/bookmark/index.md#edit-url)해 기존 메모·색상·폴더 소속을 이어 쓸 수 있습니다. 0.2.20·0.2.21은 같은 DB v9를 사용합니다. 0.2.19 이하에서 업데이트하면 첫 실행에서 기존 DB를 백업한 뒤 v9로 이전합니다. 이전 버전으로 돌아갈 때는 [DB 형식별 복원 절차](../tools/bookmark/index.md#rollback)를 확인하세요.
+
+오피스 자동화 도구 0.3.2는 소스 회귀 테스트 125개와 하위 사례 115개를 통과했습니다. 실제 Excel에서 합본 수식 재계산과 숨긴 값 처리를, PowerPoint에서 표 치환과 원본 보존을 확인했습니다. 폴더형과 단일 EXE는 밝은·어두운 테마에서 시작과 종료를 확인했습니다. 단일 EXE의 첫 밝은 테마 검사는 한 차례 재시도했습니다. 두 ZIP의 파일은 각각의 배포 폴더와 대조했습니다.
 
 ## 현재 공개 버전
 
@@ -27,9 +29,9 @@
 | 업무 책갈피 0.2.22 | 일반 배포 · MSI·포터블 ZIP | [설치·사용](../tools/bookmark/index.md) | [배포 페이지](https://github.com/prozac0401/BookMark/releases/tag/v0.2.22) · [MSI](https://github.com/prozac0401/BookMark/releases/download/v0.2.22/WorkBookmark-0.2.22-win-x64.msi) · [ZIP](https://github.com/prozac0401/BookMark/releases/download/v0.2.22/WorkBookmark-0.2.22-win-x64.zip) · [SHA-256](https://github.com/prozac0401/BookMark/releases/download/v0.2.22/SHA256SUMS.txt) · [검증 범위](#workbookmark-0222-verification) |
 | 그림 복사·저장 0.2.1 | 일반 배포 | [설치·사용](../tools/image-copy-save/guide.md) | [배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/image-copy-save-v0.2.1) · [0.2.1 제작·확인·게시 기록](image-copy-save-021-20261003.md) |
 | 내려받은 파일 관리 0.2.1 | 일반 배포 | [설치·사용](../tools/download-version-manager/index.md) | [배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/download-version-manager-v0.2.1) · [0.2.1 정식 Release·Pages 게시 기록](download-version-manager-guide-update-20261006.md) · [0.2.0 당시 설치·파일 보존·게시 기록](download-version-manager-watcher-release-20261004.md) |
-| 오피스 자동화 도구 0.3.1 | 평가판 | [받기·사용](../tools/office-automation/index.md) | [Workspace 공개 배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/office-automation-tools-v0.3.1) · [2026-10-06 배포·문서 게시 기록](probpacker-031-publication-20261006.md) |
+| 오피스 자동화 도구 0.3.2 | 일반 배포 | [받기·사용](../tools/office-automation/index.md) | [Workspace 공개 배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/office-automation-tools-v0.3.2) · [이전 0.3.1 배포·문서 게시 기록](probpacker-031-publication-20261006.md) |
 
-기존 도구의 설치 파일에는 전자 서명이 없습니다. 오피스 자동화 도구 0.3.1의 두 EXE는 자체 서명이며 이번 PC에서는 `Valid`로 확인했습니다. 다른 PC의 신뢰를 보장하지 않습니다. **일반 배포**는 GitHub에서 평가판 표시 없이 제공한다는 뜻입니다. 모든 환경에서의 확인이나 회사별 사용 승인을 뜻하지 않습니다. 평가판의 알려진 문제와 아직 확인하지 않은 환경은 내려받기 전에 설치 안내에서 읽으세요.
+기존 도구의 설치 파일에는 전자 서명이 없습니다. 오피스 자동화 도구 0.3.2의 폴더형·단일 EXE는 자체 서명입니다. 다른 PC의 신뢰를 보장하지 않습니다. **일반 배포**는 GitHub에서 평가판 표시 없이 제공한다는 뜻입니다. 모든 환경에서의 확인이나 회사별 사용 승인을 뜻하지 않습니다. 평가판의 알려진 문제와 아직 확인하지 않은 환경은 내려받기 전에 설치 안내에서 읽으세요.
 
 FolderState 0.1.3과 업무 책갈피 0.2.8은 기존 설치 파일을 그대로 일반 배포로 전환했습니다. 이 전환을 위해 새 파일을 만들거나 설치 시험을 다시 실행하지 않았습니다. Excel 명단 비교 0.2.1은 바뀐 파일에서 비교·설정·복구와 정상 종료를 확인했습니다. [2026-10-05 배포 기록](stable-tools-release-20261005.md)은 새 확인, 재사용한 근거, 사용자 확인과 남은 한계를 구분합니다.
 

@@ -1,6 +1,6 @@
 # Office 문서 자동화 실행·사용
 
-**Office Automation Tools 0.3.1**
+**Office Automation Tools 0.3.2** · 2026년 12월 11일
 
 Excel 파일 여러 개를 하나로 합치고, 명단을 부서별 파일로 나누고, 명단의 값을 Excel·Word·PowerPoint 양식에 넣습니다. 프로그램의 **엑셀 병합 / 엑셀 분리 / 템플릿 채우기** 세 탭에서 작업합니다.
 
@@ -20,10 +20,10 @@ Excel 파일 여러 개를 하나로 합치고, 명단을 부서별 파일로 �
 
 대상은 **64비트 Windows 10·11 PC**입니다. 입력 파일을 읽고 결과 폴더에 저장할 수 있는 권한이 필요합니다.
 
-[0.3.1 단독 실행 파일 받기 (EXE)](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.1/OfficeAutomationTools.exe){ .md-button .md-button--primary }
-[0.3.1 실행 파일·안내 함께 받기 (ZIP)](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.1/OfficeAutomationTools-onefile-pyinstaller-win64.zip){ .md-button }
+[0.3.2 단독 실행 파일 받기 (EXE)](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.2/OfficeAutomationTools.exe){ .md-button .md-button--primary }
+[0.3.2 실행 파일·안내 함께 받기 (ZIP)](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.2/OfficeAutomationTools-onefile-pyinstaller-win64.zip){ .md-button }
 
-[0.3.1 배포 내용](https://github.com/prozac0401/Workspace/releases/tag/office-automation-tools-v0.3.1) · [파일 확인용 SHA-256](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.1/SHA256SUMS.txt) · [폴더형 배포 받기 (ZIP)](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.1/OfficeAutomationTools-pyinstaller-win64.zip)
+[0.3.2 배포 내용](https://github.com/prozac0401/Workspace/releases/tag/office-automation-tools-v0.3.2) · [파일 확인용 SHA-256](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.2/SHA256SUMS.txt) · [폴더형 배포 받기 (ZIP)](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.2/OfficeAutomationTools-pyinstaller-win64.zip)
 
 | 받은 파일 | 실행 방법 |
 |---|---|
@@ -32,6 +32,12 @@ Excel 파일 여러 개를 하나로 합치고, 명단을 부서별 파일로 �
 | `OfficeAutomationTools-pyinstaller-win64.zip` | 압축을 모두 풀고 `OfficeAutomationTools.exe`를 실행합니다. **EXE와 `_internal` 폴더를 함께 유지**하세요. EXE만 옮기면 실행되지 않습니다. |
 
 ZIP 안의 `run-office-tools.bat`나 `run-office-tools.ps1`로도 실행할 수 있습니다.
+
+### 0.3.2에서 달라진 점
+
+- 분리 기준 셀을 서식으로 비워 보이게 했다면 분리 파일명에도 그 숫자가 나타나지 않습니다. 템플릿에 넣는 값도 Excel에서 보이는 대로 비어 있습니다.
+- Excel 양식을 한 파일로 합쳐도 같은 항목의 다른 시트를 참조하는 수식은 유지됩니다. 참조 셀을 고치면 결과가 다시 계산됩니다. 병합에서는 서식만 있는 끝 행과 열을 제외하고 출처 파일명의 앞자리 0을 보존합니다.
+- 템플릿 합본을 만드는 동안 다른 사람이 같은 경로에 파일을 만들거나 기존 파일을 바꾸면 그 파일을 보존하고 작업을 멈춥니다. PowerPoint 표를 처리하다 실패하면 해당 슬라이드와 셀 위치를 확인할 수 있습니다.
 
 ## 어떤 파일을 처리하나요 {#formats}
 
@@ -279,7 +285,7 @@ ZIP 안의 `run-office-tools.bat`나 `run-office-tools.ps1`로도 실행할 수 
 
 **단일 파일**을 고르면 **단일 출력 파일명**도 정합니다. Word 머리말·꼬리말의 값이 항목마다 달라지는 양식을 여러 항목으로 합칠 때는 **새 페이지** 또는 **개별 파일**을 사용하세요. 이 경우 **한 줄 띄우기**는 지원하지 않습니다.
 
-0.3.1은 PowerPoint 작업에 별도 임시 복사본을 사용하고 작업용 문서만 닫도록 보완했습니다. 필드 주변의 굵기·색상을 유지하도록 치환 방식도 바뀌었습니다.
+0.3.2은 PowerPoint 작업에 별도 임시 복사본을 사용하고 작업용 문서만 닫도록 보완했습니다. 필드 주변의 굵기·색상을 유지하도록 치환 방식도 바뀌었습니다.
 
 ## 원본과 기존 결과 보호하기 {#protection}
 
@@ -344,7 +350,7 @@ Windows에서 사용할 수 없는 파일명이나 예약 이름은 사용할 �
 | 보관되는 자료 | 위치·내용 |
 |---|---|
 | 최근 설정·업무 설정·테마 | `%LOCALAPPDATA%\OfficeAutomationTools\ui-state.json` |
-| 실행 기록 | 결과 폴더의 `.office-tools-run-<식별자>.json`. 계획 경로, 처리 상태, 오류와 완료 파일 확인 정보를 담습니다. **결과·기록 → 기록 경로 복사**로 위치를 찾습니다. |
+| 실행 기록 | 기본 위치는 결과 폴더입니다. 경로가 길면 사용자 데이터 폴더에 저장합니다. 실행 중에는 항목별 변경을 JSONL에 추가하고, 완료·중지·실패 시 JSON에 전체 결과를 정리합니다. **결과·기록 → 기록 경로 복사**로 위치를 찾습니다. |
 | 작업 로그 | 각 탭의 **작업 로그**에서 확인합니다. **로그 저장**을 누르면 현재 탭의 로그를 UTF-8 텍스트 파일로 저장합니다. |
 | 시험 생성 파일 | 별도 임시 폴더. 실제 경로는 **작업 로그**에서 확인합니다. |
 
@@ -399,4 +405,4 @@ Windows에서 사용할 수 없는 파일명이나 예약 이름은 사용할 �
 | Office 창이나 프로세스가 남아요 | 작업 종료 후 잠시 기다리고 시험 결과를 직접 연 창인지 확인합니다. 열려 있는 문서의 미저장 내용을 보관한 뒤 상태를 확인하세요. |
 | 프로그램을 다시 켠 뒤 이어가기 항목이 없어요 | 실행 이력의 재개는 같은 실행 중에만 가능합니다. 기존 완료 파일을 확인한 뒤 새로 분석해 남은 범위를 정하세요. |
 
-문의할 때는 **0.3.1 여부, 사용한 배포 형식, Windows·Office 버전, 사용한 탭, 정확한 오류 문구**를 함께 적으면 원인을 확인하는 데 도움이 됩니다.
+문의할 때는 **0.3.2 여부, 사용한 배포 형식, Windows·Office 버전, 사용한 탭, 정확한 오류 문구**를 함께 적으면 원인을 확인하는 데 도움이 됩니다.

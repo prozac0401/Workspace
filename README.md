@@ -8,7 +8,7 @@
 
 ## 프로그램 고르기
 
-기존 도구의 공개 배포 목록은 **2026년 10월 5일**에 확인했습니다. 업무 책갈피는 **2026년 11월 27일** 공개된 **0.2.22 정식판**으로 안내를 갱신했습니다. 다운로드 이름 유지는 **2026년 10월 10일**에 확인한 **0.2.1 정식판**으로 안내를 갱신했습니다. 오피스 자동화 도구 안내는 **2026년 10월 6일의 0.3.1**을 기준으로 추가했습니다. 기존 도구의 설치 파일에는 제작자의 전자 서명이 없습니다. 오피스 자동화 도구는 자체 서명을 사용합니다. 설치 전에 사용할 PC와 알려진 제한을 확인하세요.
+기존 도구의 공개 배포 목록은 **2026년 10월 5일**에 확인했습니다. 업무 책갈피는 **2026년 11월 27일** 공개된 **0.2.22 정식판**으로 안내를 갱신했습니다. 다운로드 이름 유지는 **2026년 10월 10일**에 확인한 **0.2.1 정식판**으로 안내를 갱신했습니다. 오피스 자동화 도구는 **2026년 12월 11일**에 **0.3.2** 안내로 갱신했습니다. 기존 도구의 설치 파일에는 제작자의 전자 서명이 없습니다. 오피스 자동화 도구는 자체 서명을 사용합니다. 설치 전에 사용할 PC와 알려진 제한을 확인하세요.
 
 | 하고 싶은 일 | 최신 안내 | 공개 파일 |
 |---|---|---|
@@ -20,7 +20,7 @@
 | 복사한 그림을 파일로 저장하기 | [그림 복사·저장 0.2.1](docs/tools/image-copy-save/guide.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/image-copy-save-v0.2.1) |
 | 보던 문서나 웹페이지 다시 열기 | [업무 책갈피 0.2.22](docs/tools/bookmark/index.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/BookMark/releases/tag/v0.2.22) |
 | 다시 받은 파일에 원래 이름 주기 | [다운로드 이름 유지 0.2.1 정식판](docs/tools/download-version-manager/index.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/download-version-manager-v0.2.1) |
-| Excel 파일 합치기·나누기와 양식 문서 만들기 | [오피스 자동화 도구 0.3.1](docs/tools/office-automation/index.md) | [단일 EXE](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.1/OfficeAutomationTools.exe) · [ZIP·배포 안내](https://github.com/prozac0401/Workspace/releases/tag/office-automation-tools-v0.3.1) |
+| Excel 파일 합치기·나누기와 양식 문서 만들기 | [오피스 자동화 도구 0.3.2](docs/tools/office-automation/index.md) | [단일 EXE](https://github.com/prozac0401/Workspace/releases/download/office-automation-tools-v0.3.2/OfficeAutomationTools.exe) · [ZIP·배포 안내](https://github.com/prozac0401/Workspace/releases/tag/office-automation-tools-v0.3.2) |
 
 오피스 자동화 도구(Office Automation Tools)는 MS Office Excel·PowerPoint(PPT)·Word용 도구입니다. Python 설치 없이 EXE를 바로 실행할 수 있습니다. [받기·사용 안내](docs/tools/office-automation/index.md)에서 원본 행 확인, 분석, 실행, 결과 확인과 세 기능의 상세 방법을 설명합니다.
 
