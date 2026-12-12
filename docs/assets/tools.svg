@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 48" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="green" x2=".8" y2="1">
+      <stop stop-color="#34cf9a"/><stop offset="1" stop-color="#05956b"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".8" y2="1">
+      <stop stop-color="#67adff"/><stop offset="1" stop-color="#3062f7"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".8" y2="1">
+      <stop stop-color="#ffd35e"/><stop offset="1" stop-color="#ff9315"/>
+    </linearGradient>
+    <linearGradient id="purple" x2=".7" y2="1">
+      <stop stop-color="#af8aff"/><stop offset="1" stop-color="#6c47e2"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".8" y2="1">
+      <stop stop-color="#ff956d"/><stop offset="1" stop-color="#f7465f"/>
+    </linearGradient>
+    <linearGradient id="cyan" x2="1" y2="1">
+      <stop stop-color="#40d4e7"/><stop offset="1" stop-color="#0088c0"/>
+    </linearGradient>
+  </defs>
+  <!-- Compare lists -->
+  <rect x="4" y="9" width="32" height="31" rx="5" fill="#97e7c8"/>
+  <rect x="9" y="5" width="32" height="31" rx="5" fill="url(#green)"/>
+  <path d="M15 12h19M15 19h16M15 26h7M21 13v13" stroke="white" stroke-width="2.5"/>
+  <circle cx="32" cy="30" r="8" fill="#eefff9" stroke="#126057" stroke-width="3.5"/>
+  <path d="m38 36 5 5" stroke="#126057" stroke-width="4.5"/>
+  <!-- Paste to visible cells -->
+  <g transform="translate(48)">
+    <rect x="7" y="7" width="32" height="36" rx="6" fill="url(#blue)"/>
+    <rect x="12" y="13" width="22" height="25" rx="3" fill="white"/>
+    <rect x="15" y="4" width="16" height="10" rx="4" fill="#2951bc"/>
+    <path d="M17 20h11M17 26h5M17 32h5" stroke="#80acfe" stroke-width="2.5"/>
+    <circle cx="35" cy="34" r="10" fill="#244bb7"/>
+    <path d="m30 34 3 3 6-7" stroke="white" stroke-width="3"/>
+  </g>
+  <!-- Export a selection -->
+  <g transform="translate(96)">
+    <rect x="5" y="7" width="32" height="34" rx="6" fill="url(#purple)"/>
+    <path d="M12 15h12M12 22h18M12 29h18M19 15v19" stroke="#efebff" stroke-width="2.5"/>
+    <rect x="24" y="3" width="22" height="22" rx="7" fill="#e5ddff"/>
+    <path d="M30 18 40 8M31 8h9v9" stroke="#6743cd" stroke-width="3.5"/>
+  </g>
+  <!-- File list -->
+  <g transform="translate(144)">
+    <path d="M4 13q0-5 5-5h9l6 6h14q5 0 5 5v17q0 4-5 4H9q-5 0-5-5z" fill="#ea8d18"/>
+    <rect x="10" y="15" width="28" height="20" rx="2" fill="#fff9d9"/>
+    <rect x="4" y="18" width="40" height="22" rx="5" fill="url(#gold)"/>
+    <path d="M12 26h1m5 0h14m-20 6h1m5 0h10" stroke="#fff" stroke-width="3"/>
+  </g>
+  <!-- Download -->
+  <g transform="translate(192)">
+    <path d="M6 28q0-4 4-4h28q4 0 4 4v9q0 4-4 4H10q-4 0-4-4z" fill="url(#cyan)"/>
+    <path d="M24 8v19m-9-8 9 9 9-9" stroke="#defaff" stroke-width="10"/>
+    <path d="M24 7v19m-9-8 9 9 9-9" stroke="#087fae" stroke-width="5"/>
+    <path d="M13 35h6" stroke="white" stroke-width="3"/>
+  </g>
+  <!-- Image -->
+  <g transform="translate(240)">
+    <rect x="6" y="7" width="36" height="34" rx="6" fill="url(#red)"/>
+    <circle cx="17" cy="17" r="4" fill="#fff7cf"/>
+    <path d="M10 34l8-9 5 4 7-10 8 11v4q0 3-3 3H13q-3 0-3-3" fill="#fff1e9"/>
+  </g>
+  <!-- Office documents -->
+  <g transform="translate(288)">
+    <rect x="5" y="11" width="25" height="32" rx="5" fill="#a7c3ff"/>
+    <path d="M13 10q0-5 5-5h12l10 10v18q0 5-5 5H18q-5 0-5-5z" fill="url(#blue)"/>
+    <path d="M30 5v7q0 3 3 3h7" fill="#c8e3ff"/>
+    <path d="M20 20h9M20 26h5" stroke="white" stroke-width="3"/>
+    <path d="M36 22q1 10 10 11-9 1-10 11-2-10-11-11 9-1 11-11" fill="#ffbf2f" stroke="white" stroke-width="1.5"/>
+  </g>
+  <!-- Bookmark -->
+  <g transform="translate(336)">
+    <path d="M7 14q0-5 5-5h17q5 0 5 5v28l-13-7-14 7z" fill="#ffb6be"/>
+    <path d="M14 10q0-5 5-5h17q5 0 5 5v29l-14-8-13 8z" fill="url(#red)"/>
+    <path d="M22 15h11" stroke="white" stroke-width="3"/>
+  </g>
+  <!-- Folder status -->
+  <g transform="translate(384)">
+    <path d="M3 13q0-5 5-5h9l6 6h14q5 0 5 5v16q0 4-5 4H8q-5 0-5-5z" fill="#8a67eb"/>
+    <rect x="8" y="15" width="29" height="18" rx="2" fill="#f2edff"/>
+    <rect x="3" y="18" width="39" height="21" rx="5" fill="url(#purple)"/>
+    <circle cx="35" cy="34" r="10" fill="#5536ac"/>
+    <path d="m30 34 3 3 6-7" stroke="white" stroke-width="3"/>
+  </g>
+</svg>

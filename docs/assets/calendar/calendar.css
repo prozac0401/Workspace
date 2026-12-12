@@ -1,62 +1,423 @@
-/* Calendar styles are deliberately scoped to avoid changing the handbook. */
-.workspace-calendar{--calendar-line:var(--md-default-fg-color--lightest);--calendar-panel:var(--md-default-bg-color);--calendar-muted:var(--md-default-fg-color--light);--calendar-red:#b42336;--calendar-blue:#195ab0;--calendar-purple:#7b3093;color:var(--md-default-fg-color);font-size:.75rem}
-[data-md-color-scheme="slate"] .workspace-calendar{--calendar-red:#ff9ba8;--calendar-blue:#94bfff;--calendar-purple:#dda9f5}
-.workspace-calendar *{box-sizing:border-box}
-.workspace-calendar [hidden]{display:none!important}
-.workspace-calendar .workspace{display:block}
-.workspace-calendar .settings{display:block}
-.workspace-calendar .main-column,.workspace-calendar .settings{min-width:0}
-.workspace-calendar .card{border:1px solid var(--calendar-line);border-radius:.5rem;background:var(--calendar-panel);padding:1rem;margin-bottom:1rem}
-.workspace-calendar .card h2{font-size:1rem;margin:0 0 .8rem;font-weight:600}
-.workspace-calendar label:not(.check){display:block;font-weight:600;margin:.7rem 0 .3rem}
-.workspace-calendar .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.workspace-calendar input,.workspace-calendar select,.workspace-calendar button{font:inherit;text-align:center}
-.workspace-calendar select{text-align-last:center}
-.workspace-calendar input[type="date"]::-webkit-datetime-edit{padding:0;text-align:center}
-.workspace-calendar input:not([type="checkbox"]),.workspace-calendar select{width:100%;border:1px solid var(--calendar-muted);border-radius:.3rem;background:var(--md-code-bg-color);padding:.55rem;color:var(--md-default-fg-color)}
-.workspace-calendar :is(input,select,button,summary,a,.preview-scroll,.schedule-scroll):focus-visible{outline:3px solid var(--md-accent-fg-color);outline-offset:3px}
-.workspace-calendar .year-control{display:flex;align-items:center;gap:.5rem}
-.workspace-calendar .year-control input{width:7rem;font-size:1.2rem;font-weight:600}
-.workspace-calendar .year-control .hint{margin-left:.7rem}
-.workspace-calendar label.lunar-option{display:flex;align-items:center;gap:.4rem;font-weight:400;margin:1rem 0 0}
-.workspace-calendar .lunar-option input{margin:0}
-.workspace-calendar button{border:1px solid transparent;border-radius:.3rem;padding:.6rem .7rem;cursor:pointer;font-weight:600}
-.workspace-calendar button:disabled{cursor:not-allowed;opacity:.45}
-.workspace-calendar .primary{background:var(--md-primary-fg-color);color:var(--md-primary-bg-color)}
-.workspace-calendar .primary:hover:enabled{filter:brightness(.9)}
-.workspace-calendar .secondary{background:var(--md-code-bg-color);border-color:var(--calendar-muted);color:var(--md-default-fg-color)}
-.workspace-calendar .secondary:hover:enabled{border-color:var(--md-accent-fg-color)}
-.workspace-calendar .schedule-scroll{overflow-x:auto;padding:0 .15rem .3rem}
-.workspace-calendar .schedule-row{display:grid;grid-template-columns:11rem minmax(10rem,1fr) 5rem auto;gap:.65rem;align-items:end;min-width:32rem}
-.workspace-calendar .schedule-row label{margin-top:0}
-.workspace-calendar .schedule-row :is(input,select,button){height:2.7rem;min-height:0;padding-block:0;line-height:1.2}
-.workspace-calendar .schedule-row button{margin:0}
-.workspace-calendar .format-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
-.workspace-calendar .color-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem 1.2rem;margin:1rem 0}
-.workspace-calendar .color-grid label{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.2rem 0;font-weight:400}
-.workspace-calendar .color-grid input[type="color"]{width:2.4rem;height:1.8rem;padding:.1rem;flex-shrink:0;cursor:pointer}
-.workspace-calendar .formatting-card summary{font-size:.85rem;font-weight:600;margin:0}
-.workspace-calendar .error:empty,.workspace-calendar .holiday-list:empty{display:none}
-.workspace-calendar .text-button{display:block;background:transparent;color:var(--md-typeset-a-color);text-decoration:underline;text-underline-offset:3px;padding:.5rem 0}
-.workspace-calendar .hint{color:var(--calendar-muted);font-size:.67rem;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
-.workspace-calendar .status{font-size:.7rem;line-height:1.7;background:var(--md-code-bg-color);padding:.65rem;border-radius:.3rem;margin-top:.7rem;white-space:pre-line;overflow-wrap:anywhere}
-.workspace-calendar .status[data-state="error"],.workspace-calendar .error{color:var(--calendar-red)}
-.workspace-calendar .status[data-state="manual"],.workspace-calendar .status[data-state="stale"]{border-left:4px solid #ce9300}
-.workspace-calendar .notice{padding:1rem;border:2px solid #ce9300;border-radius:.3rem;margin-bottom:1rem;line-height:1.8}
-.workspace-calendar .notice strong{display:block}
-.workspace-calendar .actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
-.workspace-calendar .actions button{flex:1;min-width:7rem}
-.workspace-calendar summary{cursor:pointer;color:var(--md-typeset-a-color);margin:.7rem 0;line-height:1.7}
-.workspace-calendar details{box-shadow:none;border:0;margin:0;padding:0}
-.workspace-calendar details summary{padding:.4rem 0;background:transparent}
-.workspace-calendar details summary:before,.workspace-calendar details summary:after{display:none}
-.workspace-calendar .holiday-list{list-style:none;padding:0;max-height:15rem;overflow-y:auto;margin:.5rem 0;font-size:.67rem}
-.workspace-calendar .holiday-list li{margin:0;border-top:1px solid var(--calendar-line);padding:.5rem 0;line-height:1.6;overflow-wrap:anywhere}
-.workspace-calendar .holiday-list button{font-size:.65rem;padding:.3rem .5rem;margin:.3rem .3rem 0 0;background:var(--md-code-bg-color);color:var(--md-default-fg-color);border:1px solid var(--calendar-line)}
-.workspace-calendar .check{display:flex;align-items:flex-start;gap:.5rem;padding:.6rem;border:1px solid #ce9300;border-radius:.3rem;font-size:.7rem;line-height:1.7}
-.workspace-calendar .check input{flex:0 0 auto;margin-top:.2rem}
-.workspace-calendar .empty{text-align:center;border:1px dashed var(--calendar-muted);border-radius:.5rem;padding:2rem 1rem;color:var(--calendar-muted);font-size:.7rem;line-height:1.8}
-.workspace-calendar .preview-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+/* The form uses the handbook palette. The sheet below uses the Excel palette. */
+.md-content__inner:has(.workspace-calendar) {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 24px);
+}
+.md-content__inner:has(.workspace-calendar) > h1 { margin-bottom: .35em }
+.md-content__inner:has(.workspace-calendar) > h1 + p {
+  color: var(--md-default-fg-color--light);
+  margin: 0 0 1.15rem;
+  line-height: 1.65;
+}
+.md-content__inner:has(.workspace-calendar) > h1 + p strong { color: var(--md-default-fg-color) }
+.workspace-calendar {
+  --gap: clamp(12px, 1.6vw, 18px);
+  --pad: clamp(16px, 2.2vw, 26px);
+  --field-line: #c6cfdf;
+  --alert: #ae293d;
+  --note: #fff8e8;
+  --note-line: #e9b451;
+  color: var(--md-default-fg-color);
+  font-size: .85rem;
+  line-height: 1.56;
+  container: calendar / inline-size;
+}
+[data-md-color-scheme="slate"] .workspace-calendar {
+  --field-line: #52607e;
+  --alert: #ffabb7;
+  --note: #362e22;
+  --note-line: #bc9448;
+  color-scheme: dark;
+}
+.workspace-calendar * { box-sizing: border-box }
+.workspace-calendar [hidden] { display: none !important }
+.workspace-calendar .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.workspace-calendar p:empty,
+.workspace-calendar .holiday-list:empty,
+.workspace-calendar .empty,
+.workspace-calendar .main-column:has(#preview:empty) :is(label[for="originalPreviewSize"], #previewSizeHelp, .preview-scroll) {
+  display: none;
+}
+.workspace-calendar .settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.workspace-calendar .card {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: var(--pad);
+  box-shadow: 0 2px 5px rgb(27 49 90 / 3%);
+}
+.workspace-calendar .card h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--md-default-fg-color);
+  font-size: 1.06rem;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  line-height: 1.4;
+  border: none;
+  padding: 0;
+  margin: 0 0 .88rem;
+}
+.workspace-calendar .step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--tint);
+  color: var(--md-typeset-a-color);
+  border-radius: 50%;
+  font-size: .82rem;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.workspace-calendar small {
+  color: var(--md-default-fg-color--light);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  font-size: .7rem;
+  white-space: nowrap;
+}
+.workspace-calendar p { margin: .55rem 0 0 }
+.workspace-calendar .hint,
+.workspace-calendar #backupStatus,
+.workspace-calendar .error {
+  font-size: .76rem;
+  color: var(--md-default-fg-color--light);
+  line-height: 1.64;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.workspace-calendar .hint strong { color: var(--md-default-fg-color) }
+
+/* Controls and their keyboard focus indicators. */
+.workspace-calendar :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  margin: 0;
+  border-radius: 10px;
+}
+.workspace-calendar :is(input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  height: 46px;
+  padding: 0 .6rem;
+  background: var(--panel);
+  border: 1px solid var(--field-line);
+  font-size: max(16px, .83rem);
+  line-height: normal;
+}
+.workspace-calendar :is(input, select):enabled:hover { border-color: var(--md-typeset-a-color) }
+.workspace-calendar :is(input, select, button, summary, .preview-scroll, .schedule-scroll):focus-visible {
+  outline: 3px solid var(--md-typeset-a-color);
+  outline-offset: 3px;
+}
+.workspace-calendar input[type="checkbox"] {
+  flex: none;
+  width: .95rem;
+  height: .95rem;
+  border-radius: 4px;
+  accent-color: var(--md-primary-fg-color);
+}
+.workspace-calendar input[type="date"]::-webkit-datetime-edit { padding: 0 }
+.workspace-calendar input::placeholder {
+  color: var(--md-default-fg-color--light);
+  opacity: .85;
+}
+.workspace-calendar :is(select, button:enabled, input[type="color"], .lunar-option, .check, input[type="checkbox"]) { cursor: pointer }
+.workspace-calendar button {
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border: 1px solid var(--field-line);
+  background: var(--panel);
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+}
+.workspace-calendar button:enabled:hover {
+  border-color: var(--md-typeset-a-color);
+  background: var(--hover);
+  color: var(--md-typeset-a-color);
+}
+.workspace-calendar :is(button:disabled, .lunar-option:has(input:disabled)) {
+  color: var(--md-default-fg-color--light);
+  cursor: not-allowed;
+}
+.workspace-calendar button:disabled { background: var(--hover); border-color: var(--line); opacity: .76 }
+.workspace-calendar .text-button {
+  background: transparent;
+  color: var(--md-typeset-a-color);
+  padding-inline: 0;
+  border: 0;
+  font-size: .78rem;
+}
+.workspace-calendar .text-button:enabled:hover { background: transparent; text-decoration: underline; text-underline-offset: .22em }
+
+/* Year, lunar dates and holiday data notices. */
+.workspace-calendar .year-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .5rem;
+  font-size: .94rem;
+  font-weight: 650;
+}
+.workspace-calendar #year {
+  width: 6.2rem;
+  height: 2.8rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+}
+.workspace-calendar #yearHelp { font-weight: 450 }
+.workspace-calendar .lunar-option,
+.workspace-calendar .check {
+  display: flex;
+  gap: .48rem;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .45rem;
+  font-size: .84rem;
+}
+.workspace-calendar .lunar-option:has(input:disabled) input { cursor: not-allowed }
+.workspace-calendar .notice,
+.workspace-calendar .status,
+.workspace-calendar .check {
+  padding: .6rem .7rem;
+  border-radius: 10px;
+  background: var(--note);
+  border: 1px solid var(--note-line);
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.workspace-calendar .notice { margin-bottom: var(--gap) }
+.workspace-calendar .status { margin-top: .6rem; white-space: pre-line }
+.workspace-calendar .error,
+.workspace-calendar .status[data-state="error"] { color: var(--alert) }
+.workspace-calendar .status[data-state="error"] {
+  background: var(--panel);
+  border-color: currentColor;
+}
+.workspace-calendar #approveStale { margin-top: .5rem; font-size: .8rem }
+.workspace-calendar #manualMode { display: block }
+
+/* Schedule entry and saved items. */
+.workspace-calendar .schedule-row,
+.workspace-calendar .format-grid,
+.workspace-calendar .color-grid {
+  display: grid;
+  gap: .6rem;
+  align-items: end;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workspace-calendar .schedule-row > :nth-child(-n+2) { grid-column: 1 / -1 }
+.workspace-calendar :is(.schedule-row, .format-grid) > * { min-width: 0 }
+.workspace-calendar :is(.schedule-row, .format-grid) label {
+  display: block;
+  font-size: .79rem;
+  font-weight: 620;
+  margin: 0 0 .3rem;
+}
+.workspace-calendar .schedule-row small { margin-left: .2rem }
+.workspace-calendar #saveHoliday {
+  height: 46px;
+  font-size: .82rem;
+  background: var(--tint);
+  border-color: transparent;
+  color: var(--md-typeset-a-color);
+  padding-inline: .55rem;
+}
+.workspace-calendar #saveHoliday:hover { border-color: currentColor }
+.workspace-calendar .manual-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  padding-top: .55rem;
+}
+.workspace-calendar #cancelEdit { margin-right: auto }
+.workspace-calendar .manual-actions .secondary {
+  padding: .3rem .6rem;
+  min-height: 40px;
+  font-size: .76rem;
+  border-color: var(--line);
+}
+.workspace-calendar .manual-actions span { font-size: .68rem; font-weight: 450 }
+.workspace-calendar .holiday-list {
+  list-style: none;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: .65rem 0 0;
+}
+.workspace-calendar .holiday-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .35rem;
+  align-items: center;
+  padding: .38rem .35rem .38rem 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .79rem;
+  overflow-wrap: anywhere;
+}
+.workspace-calendar .holiday-list button {
+  font-size: .76rem;
+  padding: .25rem .5rem;
+  min-height: 36px;
+}
+.workspace-calendar .holiday-list button:last-child { color: var(--alert) }
+
+/* Optional formatting stays folded until the user opens it. */
+.workspace-calendar .formatting-card { grid-column: 1 / -1; padding-block: 0 }
+.workspace-calendar .formatting-card details {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  font: inherit;
+}
+.workspace-calendar .formatting-card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.05rem;
+  margin: 0;
+  padding: 0;
+  color: var(--md-default-fg-color);
+  background: none;
+  font-size: .91rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.workspace-calendar .formatting-card summary:hover { color: var(--md-typeset-a-color) }
+.workspace-calendar .formatting-card summary::-webkit-details-marker,
+.workspace-calendar .formatting-card summary::before { display: none }
+.workspace-calendar .formatting-card summary::after {
+  content: "";
+  position: static;
+  width: .42rem;
+  height: .42rem;
+  margin: -.16rem .22rem 0;
+  border: solid var(--md-typeset-a-color);
+  border-width: 0 2px 2px 0;
+  background: none;
+  mask: none;
+  transform: rotate(45deg);
+}
+.workspace-calendar .formatting-card details[open] summary::after { transform: rotate(225deg); margin-top: .16rem }
+.workspace-calendar #formattingForm {
+  padding-block: .9rem .6rem;
+  border-top: 1px solid var(--line);
+}
+.workspace-calendar .format-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.1rem), 1fr)) }
+.workspace-calendar .color-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: .55rem 1.1rem;
+  padding-top: .8rem;
+}
+.workspace-calendar .color-grid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.workspace-calendar .color-grid input[type="color"] {
+  flex: none;
+  width: 2.5rem;
+  height: 2rem;
+  padding: 4px;
+}
+.workspace-calendar .color-grid input::-webkit-color-swatch-wrapper { padding: 0 }
+.workspace-calendar .color-grid input::-webkit-color-swatch { border: none; border-radius: 5px }
+.workspace-calendar #resetFormatting { margin-top: .42rem }
+
+/* The next available action is emphasized, including before the first preview. */
+.workspace-calendar .review { display: grid; gap: .55rem }
+.workspace-calendar .review h2 { margin: 0 }
+.workspace-calendar .review .check { margin: .2rem 0 }
+.workspace-calendar .actions { display: flex; flex-wrap: wrap; gap: .55rem }
+.workspace-calendar .actions button {
+  min-height: 50px;
+  flex: 1 1 auto;
+  padding-inline: .9rem;
+  font-size: .85rem;
+  border-radius: 12px;
+}
+.workspace-calendar .actions :is(.primary:enabled, #previewButton:enabled:has(+ #download:disabled)) {
+  background: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+.workspace-calendar .actions :is(.primary:enabled, #previewButton:enabled:has(+ #download:disabled)):hover { filter: brightness(.92) }
+.workspace-calendar #exportStatus { margin: 0 }
+.workspace-calendar .main-column > .lunar-option { margin-top: var(--gap) }
+.workspace-calendar #previewSizeHelp { margin-top: .1rem }
+.workspace-calendar .preview-scroll {
+  margin-top: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+@container calendar (min-width: 620px) {
+  .workspace-calendar .schedule-row {
+    grid-template-columns: 9.1rem minmax(0, 1fr) 4.8rem 4.7rem;
+  }
+  .workspace-calendar .schedule-row > :nth-child(-n+2) { grid-column: auto }
+}
+@container calendar (min-width: 830px) {
+  .workspace-calendar .review {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    row-gap: .3rem;
+    align-items: center;
+  }
+  .workspace-calendar .actions { grid-area: 1 / 2 / 3 / 3 }
+  .workspace-calendar .actions button { padding-inline: 1.1rem }
+  .workspace-calendar .review .check { grid-area: 3 / 1 / 4 / -1 }
+}
+@container calendar (min-width: 918px) {
+  .workspace-calendar .settings { grid-template-columns: minmax(0, 27%) minmax(0, 1fr) }
+  .workspace-calendar #yearHelp { flex-basis: 100% }
+  .workspace-calendar .year-control { padding-top: .3rem }
+}
+@container calendar (max-width: 470px) {
+  .workspace-calendar .card h2 { font-size: .98rem; gap: .4rem }
+  .workspace-calendar .manual-actions { gap: .26rem }
+  .workspace-calendar .manual-actions .secondary { font-size: .73rem; padding-inline: .36rem }
+  .workspace-calendar .manual-actions span { display: none }
+  .workspace-calendar #cancelEdit { font-size: .73rem }
+  .workspace-calendar .actions { flex-direction: column }
+}
+@container calendar (max-width: 330px) {
+  .workspace-calendar .manual-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .workspace-calendar #cancelEdit { grid-column: 1 / -1 }
+}
+
+/* Workbook preview. Keep the widths and exported styles in sync with the renderer. */
 .workspace-calendar #preview{min-width:780px;font-family:var(--sheet-font-family),sans-serif;color:var(--sheet-text-color);color-scheme:light}
 .workspace-calendar #preview .month{background:var(--sheet-background);border:1px solid var(--sheet-border-color);margin-bottom:1rem;overflow:hidden;min-width:780px}
 .workspace-calendar #preview .month h3{background:var(--sheet-title-background);color:var(--sheet-title-color);padding:3pt 6pt;margin:0;font-size:var(--sheet-title-size);font-family:inherit;font-weight:700;line-height:1.2;letter-spacing:normal}
@@ -73,49 +434,3 @@
 .workspace-calendar #preview .month .band-0 .blue{color:var(--sheet-saturday-color)}
 .workspace-calendar #preview .month .band-0 .purple{color:var(--sheet-manual-color)}
 .workspace-calendar #preview .month td.outside{background:var(--sheet-outside-background)}
-@media(max-width:800px){.workspace-calendar .format-grid,.workspace-calendar .color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.workspace-calendar .card{padding:.8rem}.workspace-calendar .actions{flex-direction:column}.workspace-calendar .actions button{width:100%}.workspace-calendar .color-grid{grid-template-columns:1fr}}
-
-/* Keep every input in reach on narrow screens. */
-.workspace-calendar .card h2 { border:0; padding:0; font-size:1.03rem; font-weight:700 }
-.workspace-calendar small { color:var(--calendar-muted); font-size:.71rem; font-weight:400; margin-left:.25rem }
-.workspace-calendar .hint, .workspace-calendar .status { font-size:.73rem }
-.workspace-calendar .card { border-color:var(--line); background:var(--panel); margin-bottom:.8rem }
-.workspace-calendar p:empty, .workspace-calendar .empty { display:none }
-.workspace-calendar .year-control input { width:6.5rem; flex-shrink:0 }
-.workspace-calendar .year-control .hint { margin:0 }
-.workspace-calendar .year-control { flex-wrap:wrap }
-.workspace-calendar .schedule-row, .workspace-calendar .schedule-row>* { min-width:0 }
-.workspace-calendar .schedule-row { grid-template-columns:10rem minmax(8rem,1fr) 6rem auto }
-.workspace-calendar .schedule-scroll { padding:.2rem }
-.workspace-calendar .formatting-card details { margin:0; border:0; border-radius:0; padding:0 }
-.workspace-calendar .formatting-card summary { display:flex; justify-content:space-between; padding:0; margin:0; color:var(--md-typeset-a-color) }
-.workspace-calendar .formatting-card summary:after { position:static; display:block; content:"+"; color:inherit; background:none; mask:none; transform:none; font-size:1.1rem; line-height:1.2 }
-.workspace-calendar .formatting-card details[open] summary:after { content:"−" }
-.workspace-calendar .formatting-card details[open] summary { margin-bottom:.8rem }
-.workspace-calendar .year-card label, .workspace-calendar .schedule-row label { font-size:.8rem }
-.workspace-calendar .main-column:has(#preview:empty) :is(label[for=originalPreviewSize],#previewSizeHelp,.preview-scroll) { display:none }
-.workspace-calendar .actions button { font-size:.82rem }
-.workspace-calendar .preview-scroll { margin-top:1rem }
-.workspace-calendar .schedule-row input { min-width:0; text-align:left }
-.workspace-calendar #backupManual,.workspace-calendar #importManual { margin-block:.14rem }
-.workspace-calendar .schedule-row button { margin:0 }
-@media(min-width:57em) {
-  .workspace-calendar .settings { display:grid; grid-template-columns:14rem 1fr; gap:0 .8rem }
-  .workspace-calendar .formatting-card { grid-column:1/-1 }
-  .workspace-calendar .year-control .hint { flex-basis:100% }
-  .workspace-calendar .schedule-row { grid-template-columns:9.5rem minmax(7rem,1fr) 5rem auto }
-  .workspace-calendar .card h2 { margin-bottom:.6rem }
-  .workspace-calendar .schedule-row :is(input,select,button) { height:2.35rem }
-  .workspace-calendar .hint { margin-bottom:.2rem }
-}
-@media(max-width:44em) {
-  .workspace-calendar .schedule-row { grid-template-columns:minmax(0,1fr) minmax(6rem,.7fr) }
-  .workspace-calendar .schedule-row > :nth-child(2) { grid-column:1/-1; grid-row:2 }
-  .workspace-calendar .schedule-row :is(input, select) { font-size:.83rem; padding-inline:.3rem }
-  .workspace-calendar .format-grid { grid-template-columns:1fr 1fr }
-  .workspace-calendar .color-grid { grid-template-columns:1fr }
-  .workspace-calendar .schedule-row > :first-child { grid-column:1/-1 }
-  .workspace-calendar .schedule-row > :nth-child(3) { grid-column:1 }
-  .workspace-calendar .schedule-row button { grid-column:2; height:2.7rem; padding:.65rem }
-}

@@ -76,11 +76,12 @@ try {
   await load(); await state('ready');
   assert.equal(await page.locator('#load').count(), 0);
   assert.equal(await page.getByRole('button', { name: '공휴일 자료 다시 읽기', exact: true }).count(), 0);
-  assert.deepEqual((await page.locator('.md-tabs__list > .md-tabs__item').allTextContents()).map(x => x.trim()), ['Workspace', '달력']);
+  const navigation = ['프로그램', '자료 정리', '교육 실습', '달력 만들기'];
+  assert.deepEqual((await page.locator('.md-tabs__list > .md-tabs__item').allTextContents()).map(x => x.trim()), navigation);
   assert.equal(await page.locator('#mockBanner').isVisible(), true);
   assert.equal(await page.locator('#sourceDetails, #availabilityList, #progress, #officialList, #holidaySummary').count(), 0);
   assert.equal(await page.getByRole('heading', { name: '자료를 사용할 때', exact: true }).count(), 0);
-  assert.equal(await page.locator('#yearHelp').textContent(), '(범위 : 1983~2099)');
+  assert.equal(await page.locator('#yearHelp').textContent(), '1983~2099년');
   assert.equal(await page.locator('#status').isVisible(), false);
   assert.equal(await page.locator('#manualMode').isVisible(), false);
   const scheduleRow = await page.locator('#holidayForm').evaluate(form => {
@@ -133,7 +134,7 @@ try {
   });
   await page.locator('#preview .month').first().screenshot({ path: resolve(output, 'desktop-first-month.png'), animations: 'disabled' });
   await page.setViewportSize({ width: 1440, height: 1050 });
-  results.push('PC nav Workspace → 달력; direct URL automatically loads JSON without refresh button; manual input; 12 months/365 dates; download');
+  results.push('PC nav 프로그램 → 달력 만들기; direct URL automatically loads JSON without refresh button; manual input; 12 months/365 dates; download');
   await page.locator('#year').fill('20');
   assert.equal(await page.locator('#download').isDisabled(), true); assert.equal(await page.locator('#previewButton').isDisabled(), true);
   await page.locator('#year').fill('2027'); await page.locator('#year').press('Enter'); await state('ready');
@@ -161,8 +162,8 @@ try {
   assert.equal(await page.locator('#download').textContent(), '2028년 Excel 다운로드');
   results.push('cancel restores original year and manual list/editor; accepted year change clears entries and automatically loads selected year');
   await page.reload(); await state('ready'); assert.equal(await page.locator('#manualList li').count(), 0);
-  await page.locator('.md-tabs__link').filter({ hasText: /^\s*Workspace\s*$/ }).click();
-  await page.locator('.md-tabs__link').filter({ hasText: /^\s*달력\s*$/ }).click(); await state('ready');
+  await page.locator('.md-tabs__link').filter({ hasText: /^\s*프로그램\s*$/ }).click();
+  await page.locator('.md-tabs__link').filter({ hasText: /^\s*달력 만들기\s*$/ }).click(); await state('ready');
   await page.evaluate(async () => {
     const script = document.createElement('script'); script.src = new URL('../assets/calendar/boot.js', location.href).href;
     await new Promise((done, reject) => { script.onload = done; script.onerror = reject; document.head.append(script); });
@@ -306,16 +307,22 @@ try {
   await page.screenshot({ path: resolve(output, 'dark.png'), animations: 'disabled' });
   await page.setViewportSize({ width: 390, height: 844 }); await load(); await state('ready');
   await page.locator('label.md-header__button[for="__drawer"]').click();
-  const mobileItems = await page.locator('nav.md-nav--primary > ul.md-nav__list > li').allTextContents();
-  assert.ok(mobileItems[0].includes('Workspace')); assert.ok(mobileItems[1].includes('달력'));
+  const mobileItems = await page.locator('nav.md-nav--primary > ul.md-nav__list > li > .md-nav__link').allTextContents();
+  assert.deepEqual(mobileItems.map(text => text.trim()), navigation);
   await page.waitForFunction(() => {
     const drawer = document.querySelector('.md-sidebar--primary').getBoundingClientRect();
     return Math.abs(drawer.left) < 0.5 && drawer.width > 200;
   });
   await page.screenshot({ path: resolve(output, 'mobile-menu.png'), animations: 'disabled' });
   await page.locator('label.md-overlay[for="__drawer"]').click({ position: { x: 370, y: 400 }, force: true });
+  await page.locator('#holidayDate').fill('2027-02-03');
+  await page.locator('#holidayName').fill('모바일 일정');
+  await page.locator('#category').selectOption('company');
+  await page.locator('#saveHoliday').click();
+  assert.match(await page.locator('#manualList li').innerText(), /2027-02-03 · \[회사\] 모바일 일정/);
   await page.locator('#previewButton').click();
   assert.equal(await page.locator('#preview .month').count(), 12);
+  assert.match(await page.locator('#preview [data-date="2027-02-03"]').textContent(), /모바일 일정/);
   const size = await page.evaluate(() => {
     const scroller = document.querySelector('.preview-scroll'), bounds = scroller.getBoundingClientRect();
     return { view: innerWidth, document: document.documentElement.scrollWidth, scroll: scroller.scrollWidth, client: scroller.clientWidth,
@@ -327,17 +334,20 @@ try {
   assert.ok(size.scroll <= size.client + 1 && size.allMonthsFit, JSON.stringify(size));
   const mobileSchedule = await page.locator('#holidayForm').evaluate(form => {
     const boxes = ['holidayDate', 'holidayName', 'category', 'saveHoliday'].map(id => { const r = form.querySelector('#' + id).getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom }; });
-    let scroller = form.querySelector('.schedule-scroll') || form;
-    while (scroller && !(getComputedStyle(scroller).overflowX.match(/auto|scroll/) && scroller.scrollWidth > scroller.clientWidth)) scroller = scroller.parentElement;
-    return { boxes, oneRow: Math.max(...boxes.map(r => r.y)) < Math.min(...boxes.map(r => r.bottom)), scroller: Boolean(scroller), viewport: innerWidth, document: document.documentElement.scrollWidth };
+    const [date, name, category, add] = boxes;
+    const bounds = form.getBoundingClientRect();
+    return { boxes, fits: boxes.every(r => r.x >= bounds.left - 1 && r.right <= bounds.right + 1 && r.right > r.x && r.bottom > r.y),
+      stacked: date.bottom <= name.y && name.bottom <= Math.min(category.y, add.y),
+      lastRow: category.right <= add.x && Math.max(category.y, add.y) < Math.min(category.bottom, add.bottom),
+      viewport: innerWidth, document: document.documentElement.scrollWidth };
   });
-  assert.ok(mobileSchedule.oneRow && mobileSchedule.scroller, JSON.stringify(mobileSchedule));
+  assert.ok(mobileSchedule.fits && mobileSchedule.stacked && mobileSchedule.lastRow, JSON.stringify(mobileSchedule));
   assert.ok(mobileSchedule.document <= mobileSchedule.viewport + 1, JSON.stringify(mobileSchedule));
   await page.locator('#year').focus(); await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.id !== 'year' && document.querySelector('#workspace-calendar').contains(document.activeElement) && !document.activeElement.disabled), true);
   await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
   await page.screenshot({ path: resolve(output, 'mobile.png'), animations: 'disabled' });
-  results.push('mobile menu Workspace → 달력; schedule inputs remain one horizontally scrolling row; all preview month borders fit initially; keyboard navigation; dark palette');
+  results.push('mobile menu 프로그램 → 달력 만들기; schedule entry fits without horizontal scrolling and appears in preview; all month borders fit initially; keyboard navigation; dark palette');
   assert.deepEqual(errors, []);
   assert.ok(requests.every(request => request.url.startsWith(base) && request.method === 'GET'));
   await writeFile(resolve(output, 'results.json'), JSON.stringify({ result: 'PASS', browser: await browser.version(), sourceHead, sourceDirty, fixture: true, downloadedYears, customFormattingExport, checks: results, pageErrors: errors, requests }, null, 2));

@@ -39,6 +39,12 @@ exclude_docs: |
   !/tools/image-copy-save/guide.md
   !/tools/download-version-manager/index.md
   !/tools/office-automation/index.md
+  !/assets/workspace-sans.woff2
+  !/assets/OFL.txt
+  !/assets/brand.svg
+  !/assets/workspace.svg
+  !/assets/tools.svg
+  !/assets/directory.js
   !/assets/extra.css
   !/assets/practice.js
   !/assets/folderstate.png
@@ -62,8 +68,9 @@ theme:
   name: material
   language: ko
   font: false
-  icon:
-    logo: material/folder-check
+  custom_dir: docs/overrides
+  logo: assets/brand.svg
+  favicon: assets/brand.svg
   palette:
     - scheme: default
       primary: custom
@@ -114,6 +121,7 @@ extra_css:
 extra_javascript:
   - assets/calendar/boot.js
   - assets/practice.js
+  - assets/directory.js
 nav:
   - 프로그램:
       - 업무 도구 모음: index.md

@@ -39,6 +39,8 @@ public_assets = {
     'assets/calendar/contract.mjs', 'assets/calendar/preview-renderer.mjs',
     'assets/calendar/xlsx-exporter.mjs', 'assets/calendar/zip.mjs',
     'assets/calendar/data/calendar.json',
+    'assets/workspace-sans.woff2', 'assets/OFL.txt',
+    'assets/brand.svg', 'assets/workspace.svg', 'assets/tools.svg', 'assets/directory.js',
     'assets/extra.css', 'assets/practice.js', 'assets/folderstate.png',
     'assets/screens/bookmark-assets.png',
     'assets/screens/bookmark-selection.png',
