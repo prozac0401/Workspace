@@ -1,10 +1,13 @@
 ---
-title: 달력
+title: Excel 달력 만들기
+hide:
+  - navigation
+  - toc
 ---
 
-# 나만의 한 해 달력
+# Excel 달력 만들기 {#_1}
 
-연도와 일정을 정하고, 원하는 서식으로 Excel 달력을 내려받으세요.
+연도를 고르고 **12개월 미리보기**를 누르면 Excel 파일을 받을 수 있습니다. 기념일을 넣으려면 미리보기 전에 일정을 추가하세요.
 
 <div id="workspace-calendar" class="workspace-calendar" data-workspace-calendar>
   <noscript>달력 미리보기와 파일 만들기를 사용하려면 브라우저의 JavaScript를 켜 주세요.</noscript>
@@ -12,22 +15,22 @@ title: 달력
   <div class="workspace">
     <div class="settings">
       <section class="card year-card" aria-labelledby="calendar-data-heading">
-        <h2 id="calendar-data-heading">달력 연도</h2>
+        <h2 id="calendar-data-heading">1. 연도 선택</h2>
         <label class="visually-hidden" for="year">달력 연도</label>
-        <div class="year-control"><input id="year" type="number" min="1983" max="2099" step="1" required inputmode="numeric" aria-describedby="yearHelp"><span>년</span><span id="yearHelp" class="hint">(범위 : 1983~2099)</span></div>
-        <label class="lunar-option" for="showLunar"><input id="showLunar" type="checkbox" aria-describedby="lunarRangeHelp"><span>음력 날짜 표시 (MM.DD)</span></label>
+        <div class="year-control"><input id="year" type="number" min="1983" max="2099" step="1" required inputmode="numeric" aria-describedby="yearHelp"><span>년</span><span id="yearHelp" class="hint">1983~2099년</span></div>
+        <label class="lunar-option" for="showLunar"><input id="showLunar" type="checkbox" aria-describedby="lunarRangeHelp"><span>음력 날짜도 표시</span></label>
         <p id="lunarRangeHelp" class="hint" hidden>음력은 1983~2050년까지 표시할 수 있습니다.</p>
         <div id="status" class="status" role="status" aria-live="polite" hidden></div>
         <button id="approveStale" class="secondary" type="button" hidden>이전 공휴일 자료 사용</button>
         <button id="manualMode" class="text-button" type="button" hidden>공휴일 없이 내 일정만 사용</button>
       </section>
       <section class="card" aria-labelledby="calendar-manual-heading">
-        <h2 id="calendar-manual-heading">내 일정 추가</h2>
+        <h2 id="calendar-manual-heading">2. 내 일정 추가 <small>선택 사항</small></h2>
         <form id="holidayForm">
           <div class="schedule-scroll" tabindex="0" role="region" aria-label="내 일정 입력">
             <div class="schedule-row">
               <div><label for="holidayDate">날짜</label><input id="holidayDate" type="date" required></div>
-              <div><label for="holidayName">일정 이름</label><input id="holidayName" type="text" maxlength="100" placeholder="예: 가족 여행" required></div>
+              <div><label for="holidayName">일정 이름 <small>최대 50자</small></label><input id="holidayName" type="text" maxlength="100" placeholder="예) 가족 여행" required></div>
               <div><label for="category">구분</label><select id="category"><option value="personal">개인</option><option value="company">회사</option></select></div>
               <button id="saveHoliday" class="secondary" type="submit">추가</button>
             </div>
@@ -38,7 +41,7 @@ title: 달력
         <button id="backupManual" class="secondary" type="button">일정 백업 (JSON)</button>
         <button id="importManual" class="secondary" type="button">일정 가져오기 (JSON)</button>
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
-        <p class="hint">추가한 일정만 파일로 저장합니다. 새로고침·페이지 이탈 전에 백업하세요. 가져오기는 같은 연도의 기존 일정을 대체합니다.</p>
+        <p class="hint">페이지를 닫거나 새로고침하면 입력한 일정이 사라집니다. 나중에 다시 쓰려면 <strong>일정 백업</strong>으로 저장해 두세요. 파일을 가져오면 해당 연도에 입력한 일정이 백업한 내용으로 바뀝니다.</p>
         <p id="backupStatus" role="status" aria-live="polite"></p>
       </section>
       <section class="card formatting-card" aria-label="달력 서식">
@@ -72,14 +75,14 @@ title: 달력
     </div>
     <div class="main-column">
       <section class="card review" aria-labelledby="calendar-preview-heading">
-        <h2 id="calendar-preview-heading">미리보기와 다운로드</h2>
+        <h2 id="calendar-preview-heading">3. 미리보기와 다운로드</h2>
         <label id="manualReviewWrap" class="check" hidden><input type="checkbox" id="manualReview"><span>공휴일 없이 내 일정만 넣어 만듭니다.</span></label>
         <div class="actions"><button id="previewButton" class="secondary" type="button" disabled>12개월 미리보기</button><button id="download" class="primary" type="button" disabled>Excel 다운로드</button></div>
         <p id="exportStatus" role="status" aria-live="polite" class="hint"></p>
       </section>
-      <div id="empty" class="empty"><p>미리보기에서 달력을 확인하세요.</p></div>
+      <div id="empty" class="empty"><p>미리보기를 누르면 여기에 1월부터 12월까지 펼쳐집니다.</p></div>
       <label class="lunar-option" for="originalPreviewSize"><input id="originalPreviewSize" type="checkbox" aria-controls="preview" aria-describedby="previewSizeHelp"><span>원래 글자 크기로 보기</span></label>
-      <p id="previewSizeHelp" class="hint">기본은 전체 맞춤 보기입니다. 원래 크기에서는 달력을 가로로 밀어 날짜와 일정을 확인하세요. Excel 파일에는 영향을 주지 않습니다.</p>
+      <p id="previewSizeHelp" class="hint">작게 보이면 원래 글자 크기로 바꾼 뒤 가로로 밀어 보세요. Excel 파일의 글자 크기는 그대로입니다.</p>
       <div class="preview-scroll" tabindex="0" role="region" aria-label="연간 달력 미리보기" aria-describedby="previewSizeHelp"><div id="preview"></div></div>
     </div>
   </div>

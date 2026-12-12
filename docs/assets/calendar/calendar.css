@@ -75,3 +75,47 @@
 .workspace-calendar #preview .month td.outside{background:var(--sheet-outside-background)}
 @media(max-width:800px){.workspace-calendar .format-grid,.workspace-calendar .color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.workspace-calendar .card{padding:.8rem}.workspace-calendar .actions{flex-direction:column}.workspace-calendar .actions button{width:100%}.workspace-calendar .color-grid{grid-template-columns:1fr}}
+
+/* Keep every input in reach on narrow screens. */
+.workspace-calendar .card h2 { border:0; padding:0; font-size:1.03rem; font-weight:700 }
+.workspace-calendar small { color:var(--calendar-muted); font-size:.71rem; font-weight:400; margin-left:.25rem }
+.workspace-calendar .hint, .workspace-calendar .status { font-size:.73rem }
+.workspace-calendar .card { border-color:var(--line); background:var(--panel); margin-bottom:.8rem }
+.workspace-calendar p:empty, .workspace-calendar .empty { display:none }
+.workspace-calendar .year-control input { width:6.5rem; flex-shrink:0 }
+.workspace-calendar .year-control .hint { margin:0 }
+.workspace-calendar .year-control { flex-wrap:wrap }
+.workspace-calendar .schedule-row, .workspace-calendar .schedule-row>* { min-width:0 }
+.workspace-calendar .schedule-row { grid-template-columns:10rem minmax(8rem,1fr) 6rem auto }
+.workspace-calendar .schedule-scroll { padding:.2rem }
+.workspace-calendar .formatting-card details { margin:0; border:0; border-radius:0; padding:0 }
+.workspace-calendar .formatting-card summary { display:flex; justify-content:space-between; padding:0; margin:0; color:var(--md-typeset-a-color) }
+.workspace-calendar .formatting-card summary:after { position:static; display:block; content:"+"; color:inherit; background:none; mask:none; transform:none; font-size:1.1rem; line-height:1.2 }
+.workspace-calendar .formatting-card details[open] summary:after { content:"−" }
+.workspace-calendar .formatting-card details[open] summary { margin-bottom:.8rem }
+.workspace-calendar .year-card label, .workspace-calendar .schedule-row label { font-size:.8rem }
+.workspace-calendar .main-column:has(#preview:empty) :is(label[for=originalPreviewSize],#previewSizeHelp,.preview-scroll) { display:none }
+.workspace-calendar .actions button { font-size:.82rem }
+.workspace-calendar .preview-scroll { margin-top:1rem }
+.workspace-calendar .schedule-row input { min-width:0; text-align:left }
+.workspace-calendar #backupManual,.workspace-calendar #importManual { margin-block:.14rem }
+.workspace-calendar .schedule-row button { margin:0 }
+@media(min-width:57em) {
+  .workspace-calendar .settings { display:grid; grid-template-columns:14rem 1fr; gap:0 .8rem }
+  .workspace-calendar .formatting-card { grid-column:1/-1 }
+  .workspace-calendar .year-control .hint { flex-basis:100% }
+  .workspace-calendar .schedule-row { grid-template-columns:9.5rem minmax(7rem,1fr) 5rem auto }
+  .workspace-calendar .card h2 { margin-bottom:.6rem }
+  .workspace-calendar .schedule-row :is(input,select,button) { height:2.35rem }
+  .workspace-calendar .hint { margin-bottom:.2rem }
+}
+@media(max-width:44em) {
+  .workspace-calendar .schedule-row { grid-template-columns:minmax(0,1fr) minmax(6rem,.7fr) }
+  .workspace-calendar .schedule-row > :nth-child(2) { grid-column:1/-1; grid-row:2 }
+  .workspace-calendar .schedule-row :is(input, select) { font-size:.83rem; padding-inline:.3rem }
+  .workspace-calendar .format-grid { grid-template-columns:1fr 1fr }
+  .workspace-calendar .color-grid { grid-template-columns:1fr }
+  .workspace-calendar .schedule-row > :first-child { grid-column:1/-1 }
+  .workspace-calendar .schedule-row > :nth-child(3) { grid-column:1 }
+  .workspace-calendar .schedule-row button { grid-column:2; height:2.7rem; padding:.65rem }
+}

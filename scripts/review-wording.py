@@ -82,7 +82,7 @@ def doc_routes(nav):
 
 
 def sources(revision=None):
-    config = yaml.safe_load(read("mkdocs.yml", revision))
+    config = yaml.load(read("mkdocs.yml", revision), Loader=yaml.BaseLoader)
     paths = ["README.md", *doc_routes(config["nav"]), "docs/forms/operation.md", "docs/assets/help.html", "mkdocs.yml", "scripts/build.ps1"]
     command = ["git", "ls-tree", "-r", "--name-only", revision, "src", "installer"] if revision else ["git", "ls-files", "src", "installer"]
     listed = subprocess.check_output(command, cwd=ROOT).decode().splitlines()
@@ -187,7 +187,7 @@ def extract(path, source):
     if path == "scripts/build.ps1":
         return [("탐색기 메뉴", match[1]) for match in re.finditer(r"@\('[^']+','([^']+)','(?:set [^']+|reset|repair)'", source)]
     if suffix == ".yml":
-        data = yaml.safe_load(source)
+        data = yaml.load(source, Loader=yaml.BaseLoader)
         items = [(key, data[key]) for key in ("site_name", "site_description")]
 
         def labels(nav):

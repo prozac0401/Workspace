@@ -1,147 +1,92 @@
-# 다시 받은 파일의 원래 이름 유지하기
+# 다운로드 이름 유지 {#_1}
 
-DownloadVersionManager 0.2.1은 선택한 폴더의 새 파일을 감지해 원래 이름을 유지하고, 내용이 달라진 이전 파일만 `_history`에 보관하는 Windows 프로그램입니다. 브라우저 확장 설치는 필요하지 않습니다.
+`보고서.xlsx`를 다시 받으면 `보고서 (1).xlsx`가 생기죠. 감시 중인 폴더에서는 새 파일이 `보고서.xlsx`가 됩니다. 두 파일의 내용이 다르면 이전 파일을 `_history` 폴더에 보관하고, **내용이 같으면 이전 파일을 지웁니다.**
 
-[0.2.1 설치 파일 받기](https://github.com/prozac0401/Workspace/releases/download/download-version-manager-v0.2.1/DownloadVersionManager-Watcher-0.2.1-x64.msi) · [0.2.1 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/download-version-manager-v0.2.1) · [설치 파일이 바뀌지 않았는지 확인할 자료](https://github.com/prozac0401/Workspace/releases/download/download-version-manager-v0.2.1/SHA256SUMS.txt)
+<span id="_2"></span>
 
-설치 파일은 `DownloadVersionManager-Watcher-0.2.1-x64.msi` 하나입니다.
+## 설치 파일 받기 {#download}
 
-## 설치와 감시 시작
+**DownloadVersionManager 0.2.1**은 Windows 11 64비트(x64)용입니다. PC 안의 NTFS 드라이브에서 폴더 한 곳만 살핍니다. 하위 폴더, 네트워크 드라이브, 클라우드에 연결된 폴더, ARM64 PC는 지원하지 않습니다.
 
-<!-- tool-figure:download-manager-start:start -->
-<figure class="tool-figure">
-  <picture>
-    <source media="(max-width: 760px)" srcset="../../assets/tool-guides/download-manager-start-mobile.svg" width="320" height="432">
-    <img src="../../assets/tool-guides/download-manager-start.svg" width="720" height="244" alt="현재 계정에 설치: Windows가 요청하면 관리자 승인을 직접 확인 → 감시할 폴더 선택: 다운로드 위치 또는 직접 선택 로그인 자동 실행 선택 → 기존 파일 확인 후 감시: 처음에는 번호 파일 확인 실행은 일반 사용자 권한" loading="lazy" decoding="async">
-  </picture>
-  <figcaption>기본 다운로드 위치를 따를지 폴더를 직접 선택할지 정합니다. 처음 사용하는 폴더의 기존 번호 파일을 확인한 뒤 감시를 시작합니다.</figcaption>
-</figure>
-<!-- tool-figure:download-manager-start:end -->
+[0.2.1 설치 파일 받기 (MSI)](https://github.com/prozac0401/Workspace/releases/download/download-version-manager-v0.2.1/DownloadVersionManager-Watcher-0.2.1-x64.msi){ .md-button .md-button--primary }
 
-설치 파일 하나를 열어 지금 로그인한 Windows 계정에 설치합니다. 설치와 제거 중 Windows의 관리자 권한 요청 화면이 나오면 확인하고 진행합니다. 설치 뒤 프로그램은 일반 사용자 권한으로 실행합니다. 실행에 필요한 프로그램을 따로 설치하지 않아도 됩니다.
+[배포 안내](https://github.com/prozac0401/Workspace/releases/tag/download-version-manager-v0.2.1) · [파일 확인용 SHA-256](https://github.com/prozac0401/Workspace/releases/download/download-version-manager-v0.2.1/SHA256SUMS.txt)
 
-1. 설치 화면의 현재 Windows 다운로드 폴더를 확인합니다. 기본 설정은 Windows에서 다운로드 위치를 바꾸면 그 위치를 따릅니다.
-2. 다른 폴더를 쓰려면 **찾아보기**로 폴더를 고릅니다. 직접 선택하면 Windows의 다운로드 위치가 바뀌어도 선택한 폴더를 계속 사용합니다.
-3. **Windows 로그인 시 자동 실행**은 기본으로 켜져 있습니다. 자동 실행을 원하지 않으면 설치 화면에서 해제합니다.
-4. 설치를 마치고 프로그램을 실행합니다. 처음 사용하는 폴더에 기존 번호 파일이 있으면 아래 확인 화면이 먼저 열립니다.
+**폴더를 고르기 전에** 번호가 붙은 파일을 서로 다른 문서로 쓰는지 확인하세요. 이 프로그램은 파일 이름만 보고 한 묶음으로 알아봅니다. 직접 복사해 넣거나 이름을 바꾼 파일도 정리할 수 있습니다. `보고서.xlsx`와 `보고서 (1).xlsx`가 서로 다른 보고서라면 감시 폴더 밖에 두세요.
 
-프로그램에서 **감시 시작**·**감시 중지**를 사용할 수 있습니다. 시작 메뉴의 **DownloadVersionManager Watcher**로 실행합니다. 창을 닫으면 알림 영역에 남으며, 프로그램을 끝내려면 아래의 **종료**를 사용합니다. 로그인 자동 실행을 선택했다면 다음 로그인에서 다시 시작합니다.
+??? info "GitHub 배포 화면에서 파일 찾기"
 
-## 창을 닫고 다시 열기
+    DownloadVersionManager-Watcher로 시작하는 MSI가 설치 파일입니다.
 
-<!-- tool-figure:download-manager-tray:start -->
-<figure class="tool-figure">
-  <picture>
-    <source media="(max-width: 760px)" srcset="../../assets/tool-guides/download-manager-tray-mobile.svg" width="320" height="432">
-    <img src="../../assets/tool-guides/download-manager-tray.svg" width="720" height="244" alt="X로 창 닫기: 창만 숨기고 아이콘은 유지 기존 감시 상태도 유지 / 알림 영역에서 열기: 아이콘 더블클릭 또는 열기 창에서 감시 상태 확인 / 프로그램 완전 종료: 알림 영역 아이콘 메뉴에서 종료를 선택" loading="lazy" decoding="async">
-  </picture>
-  <figcaption>0.2.1에서는 창을 닫아도 프로그램이 알림 영역에 남습니다. 감시 상태는 창에서 확인하고 완전히 끝낼 때는 종료를 사용하세요.</figcaption>
-</figure>
-<!-- tool-figure:download-manager-tray:end -->
+    [![GitHub 배포 화면의 Assets 파일 이름 목록](../../assets/screens/downloads-assets.png){ loading=lazy }](../../assets/screens/downloads-assets.png)
 
-감시 창의 **X** 또는 **Alt+F4**를 누르면 창이 숨겨지고 Windows 알림 영역에 아이콘이 남습니다. 알림 영역은 작업표시줄 오른쪽의 작은 아이콘이 모인 곳입니다. 감시 중이었다면 계속 감시하고, 감시를 중지했다면 중지 상태를 유지합니다.
+## 설치하고 감시 시작하기 {#install}
 
-- 창을 다시 보려면 아이콘을 더블클릭하거나 아이콘 메뉴의 **열기**를 누릅니다.
-- 프로그램을 완전히 끝내려면 아이콘 메뉴의 **종료**를 누릅니다. 창의 X는 완전 종료가 아닙니다.
-- 아이콘이 보이지 않으면 알림 영역의 숨겨진 아이콘도 확인합니다. 아이콘 모양만으로 감시 상태를 판단하지 말고 창을 열어 **감시 중** 또는 **감시 대기 중** 표시를 확인합니다.
+1. `DownloadVersionManager-Watcher-0.2.1-x64.msi`를 엽니다.
+2. 설치 화면에서 **현재 기본 위치**를 확인합니다. 그대로 두면 Windows의 다운로드 폴더가 바뀔 때 새 위치를 따라갑니다. 한 곳만 계속 쓰려면 **찾아보기**에서 폴더를 고르고 **선택**을 누릅니다.
+3. 다음에 PC에 로그인할 때도 켜 두려면 **Windows 로그인 시 자동 실행**을 선택한 채로 둡니다. 직접 켜고 싶다면 체크를 풉니다.
+4. **설치**를 누릅니다. 현재 Windows 계정에 설치하며 설치·제거 중 관리자 승인을 요청할 수 있습니다. 사용할 때는 관리자 권한이나 브라우저 확장이 필요 없습니다.
+5. **지금 프로그램 실행**을 선택하고 **닫기**를 누릅니다. [기존 파일 확인](#review) 창이 뜨면 먼저 목록을 확인하세요. 창에 **감시 중**이 보이면 준비가 끝났습니다.
 
-0.2.1에는 전용 아이콘과 다듬은 화면, 긴 처리 기록을 볼 수 있는 가로 스크롤도 적용했습니다.
+나중에 직접 켤 때는 시작 메뉴에서 **DownloadVersionManager**를 찾으세요. **감시 대기 중**이면 **감시 시작**을 눌러야 합니다. 폴더를 바꿀 때는 **감시 중지 → 폴더 선택 → 감시 시작** 순서로 누르세요.
 
-## 기존 번호 파일을 처음 정리할 때
+<span id="_4"></span>
 
-<!-- tool-figure:download-manager-first-review:start -->
-<figure class="tool-figure">
-  <picture>
-    <source media="(max-width: 760px)" srcset="../../assets/tool-guides/download-manager-first-review-mobile.svg" width="320" height="432">
-    <img src="../../assets/tool-guides/download-manager-first-review.svg" width="720" height="244" alt="남길 파일 직접 확인: 이름·수정 시각·크기 확인 번호만으로 최신을 정하지 않음 → 처리 순서를 검토: 선택대로 정리 또는 보존 원래 이름을 고르면 모두 보존 → 선택 파일을 원래 이름으로: 직전 파일과 내용 비교 다르면 이전 파일을 보관" loading="lazy" decoding="async">
-  </picture>
-  <figcaption>처음부터 있던 번호 파일은 사용자가 남길 파일을 정합니다. 정리할 때 내용이 같은 이전 파일은 지우고 다른 내용은 보관하며, 보존을 선택하면 현재 이름을 유지합니다.</figcaption>
-</figure>
-<!-- tool-figure:download-manager-first-review:end -->
+## 폴더에 이미 번호가 붙은 파일이 있다면 {#review}
 
-예를 들어 `보고서.xlsx`, `보고서 (1).xlsx`, `보고서 (2).xlsx`가 이미 있으면 목록의 이름·수정 시각·크기를 보고 최신으로 남길 파일을 직접 선택합니다. 번호나 시각만으로 최신을 정하지 않습니다.
+처음 감시를 시작하거나 폴더를 바꿀 때 `보고서.xlsx`, `보고서 (1).xlsx`, `보고서 (2).xlsx`가 함께 있으면 **기존 파일을 확인해 주세요** 창이 뜹니다. 파일 이름과 마지막 수정 시각, 크기를 보고 남길 파일을 고르세요. 가장 큰 번호가 최신 파일이라는 보장은 없습니다.
 
-- 번호 파일을 선택하면 전체 그룹의 처리 순서가 표시됩니다. 확인하고 **선택대로 정리**를 누릅니다. 선택 파일을 마지막에 원래 이름으로 옮깁니다.
-- 원래 이름의 파일을 선택하거나 **이 그룹 보존**을 누르면 모든 파일을 현재 이름 그대로 둡니다.
-- **남은 그룹 모두 보존**으로 나머지 목록을 그대로 둘 수 있습니다. 창을 닫으면 확인을 취소하고 감시를 시작하지 않습니다.
+- **번호가 붙은 파일을 최신으로 쓰려면** 그 파일을 고른 뒤 **정리 순서 확인**을 읽고 **선택대로 정리**를 누릅니다. 같은 묶음의 다른 번호 파일도 순서대로 처리합니다. 마지막에 선택한 파일이 원래 이름을 갖습니다.
+- 한 묶음을 그대로 두려면 **이 그룹 보존**을 누르세요. 원래 이름의 파일을 골라도 같은 선택이 나옵니다.
+- 나머지를 모두 그대로 두려면 **남은 그룹 모두 보존**을 누르세요. 창을 닫아 확인을 취소하면 감시를 시작하지 않습니다.
 
-각 파일을 옮길 때 직전의 원래 파일과 새 파일의 내용을 비교합니다. 내용이 완전히 같으면 이전 파일을 지웁니다. 다르면 `_history` 폴더에 이전 파일을 보관합니다. 확인 뒤 파일이 바뀌거나 이동 조건을 충족하지 못하면 남은 파일을 보존합니다. 이 확인은 폴더를 처음 사용할 때 진행합니다.
+정리할 때는 매번 직전 파일과 다음 파일의 내용을 비교합니다. 직전 파일은 내용이 같으면 지우고, 다르면 보관합니다. 확인 도중 파일이 바뀌거나 잠겨 있으면 남은 파일은 그대로 둡니다.
 
-## 이후 같은 파일이 다시 들어오면
+<span id="_5"></span>
 
-<!-- tool-figure:download-manager-new-file:start -->
-<figure class="tool-figure">
-  <picture>
-    <source media="(max-width: 760px)" srcset="../../assets/tool-guides/download-manager-new-file-mobile.svg" width="320" height="432">
-    <img src="../../assets/tool-guides/download-manager-new-file.svg" width="720" height="244" alt="내용이 같으면: 새 파일이 원래 이름이 됨 이전 파일은 지움 / 내용이 다르면: 이전 파일은 _history로 새 파일은 원래 이름으로 / 보관 파일의 이름: 그 파일의 마지막 수정 시각 같은 이름은 번호를 붙임" loading="lazy" decoding="async">
-  </picture>
-  <figcaption>감시 폴더에 번호 파일이 생기면 원래 파일과 내용을 비교합니다. 보관 이름의 시각은 작업 시각이 아니라 보관하는 파일의 마지막 수정 시각입니다.</figcaption>
-</figure>
-<!-- tool-figure:download-manager-new-file:end -->
+## 새 파일을 받은 뒤 확인할 곳 {#new-file}
 
-감시 중 `보고서 (1).xlsx`처럼 번호가 붙은 새 파일이 들어오고 같은 폴더에 `보고서.xlsx`가 있으면 두 파일을 비교합니다.
+같은 폴더에 `보고서.xlsx`가 있을 때의 예입니다.
 
-- **파일 내용이 완전히 같으면:** 방금 들어온 파일 자체가 `보고서.xlsx`가 됩니다. 이전 파일은 지우며 `_history`에 넣지 않습니다.
-- **파일 내용이 다르면:** 이전 파일은 `_history/보고서_20261004_203000.xlsx`처럼 보관하고 새 파일이 `보고서.xlsx`가 됩니다.
+| 새로 생긴 파일 | 처리 결과 |
+|---|---|
+| `보고서 (1).xlsx`, 내용이 다름 | 새 파일은 `보고서.xlsx`가 됩니다. 이전 파일은 `_history` 안에 `보고서_20261004_203000.xlsx`처럼 남습니다. |
+| `보고서 (2).xlsx`, 내용이 같음 | 새 파일이 원래 이름을 쓰고 이전 파일은 지웁니다. 보관 사본은 만들지 않습니다. |
+| `보고서(1).xlsx` 또는 `보고서 (01).xlsx` | 그대로 둡니다. 괄호 앞에 한 칸을 띄우고 번호는 1부터 시작해야 합니다. |
+| `견적서 (1).xlsx`만 있고 `견적서.xlsx`는 없음 | 원래 이름의 파일이 없으므로 그대로 둡니다. |
 
-**보관하는 파일의 마지막 수정 시각**을 이 PC의 시간 표시에 맞춰 이름에 붙입니다. 같은 이름이 이미 있으면 `_001`, `_002`를 붙여 기존 파일을 덮어쓰지 않고 확장자를 유지합니다. 이미 보관한 파일의 이름이나 파일 자체의 수정 시각은 바꾸지 않습니다. 파일 내용은 외부에 보내지 않습니다.
+보관 파일 이름에는 **이전 파일의 마지막 수정 시각**이 들어갑니다. 위 예에서는 2026년 10월 4일 오후 8시 30분입니다. 같은 이름이 있으면 끝에 `_001`, `_002`를 붙입니다.
 
-탐색기의 같은 이름 복사 선택 창은 Windows 기본 화면입니다. 이 프로그램은 `보고서 (1).xlsx`처럼 번호 파일이 만들어진 뒤 감지합니다. 탐색기에서 바로 덮어써 사라진 이전 내용은 나중에 보관할 수 없습니다.
+파일 정보가 3초 동안 바뀌지 않고 파일을 열 수 있을 때 처리합니다. 다운로드가 오래 멎었다가 다시 시작되는 상황까지 판별하지는 못합니다. **기존 파일에 바로 덮어쓴 내용은 되살릴 수 없습니다.** 브라우저의 다운로드 목록에 옛 이름이 남아 있으면 탐색기에서 감시 폴더를 열어 보세요.
 
-파일 정보가 3초 동안 바뀌지 않고 파일을 열 수 있을 때 처리합니다. 앱의 다운로드 완료 신호 대신 이 조건을 사용합니다. 쓰기를 길게 멈췄다가 재개하거나 기존 파일을 직접 덮어쓰는 저장 방식은 지원 범위에 포함하지 않습니다.
+<span id="_3"></span>
 
-파일 이름 끝의 번호를 보고 같은 파일로 묶는 방식입니다. 처음부터 `보고서 (1).xlsx`라는 이름인 별개 파일도 `보고서.xlsx`가 있으면 새 버전으로 처리될 수 있습니다. 번호가 붙은 이름을 별개 문서로 쓰는 파일은 감시 폴더 밖에 보관하세요. 원래 대상이 없으면 번호 파일을 그대로 둡니다.
+## 창 숨기기와 종료 {#tray}
 
-## 파일을 보존했다는 안내가 나오면
+**X**나 **Alt+F4**로 창을 닫아도 감시 중이면 계속 작동합니다. 중지한 상태라면 그대로 대기합니다.
 
-<!-- tool-figure:download-manager-preserve:start -->
-<figure class="tool-figure">
-  <picture>
-    <source media="(max-width: 760px)" srcset="../../assets/tool-guides/download-manager-preserve-mobile.svg" width="320" height="432">
-    <img src="../../assets/tool-guides/download-manager-preserve.svg" width="720" height="244" alt="보존 이유 확인: 읽기 전용·접근 실패 구분 권한과 보호 속성은 유지 → 겹친 파일은 직접 확인: 동시에 들어온 파일은 보존 번호·시각으로 자동 선택 안 함 → 안내된 위치 모두 확인: 이전 파일과 새 파일 확인 남은 파일을 일괄 삭제 안 함" loading="lazy" decoding="async">
-  </picture>
-  <figcaption>처리 중 멈추면 이전 파일이 보관 폴더나 임시 이름에 남을 수 있습니다. 자동 복원 화면은 없으므로 안내된 두 파일의 위치를 확인하세요.</figcaption>
-</figure>
-<!-- tool-figure:download-manager-preserve:end -->
+| 하려는 일 | 방법 |
+|---|---|
+| 창 다시 열기 | 작업표시줄 시계 옆에서 아이콘을 두 번 누르거나 아이콘 메뉴에서 **열기**를 고릅니다. 보이지 않으면 숨겨진 아이콘을 펼칩니다. |
+| 잠시 멈추기 | 창에서 **감시 중지**를 누릅니다. |
+| 완전히 끝내기 | 시계 옆 아이콘 메뉴에서 **종료**를 고릅니다. 로그인 자동 실행을 켜 두었다면 다음 로그인 때 다시 시작합니다. |
 
-0.2.1은 읽기 전용 속성으로 보호된 파일을 확인하면 **읽기 전용 보호: 파일 보존**이라고 안내합니다. 다른 접근 실패는 **접근 실패: 파일 보존**으로 구분합니다. 파일의 읽기 전용 속성이나 권한을 자동으로 바꾸지 않습니다.
+<span id="_6"></span>
 
-파일이 사용 중이거나 같은 원래 이름으로 갈 새 파일이 동시에 들어오면 파일을 그대로 두고 안내합니다. 앱을 강제로 닫지 않습니다. 동시에 들어온 파일의 번호나 수정 시각만으로 최신을 고르지 않습니다. 감시를 끝낼 때까지 해당 이름의 파일은 자동으로 정리하지 않습니다. 폴더에서 최신 파일을 직접 확인하세요.
+## 파일을 보존했다는 안내가 떴을 때 {#troubleshooting}
 
-파일을 정리하는 도중 문제가 생기면 이전 파일을 원래 위치로 돌려놓으려 합니다. 이 과정도 실패하거나 PC가 꺼지면 이전 파일이 `_history` 또는 `.dvm-…pending`이라는 임시 이름에 남을 수 있습니다. 새 파일도 번호가 붙은 이름에 남을 수 있습니다.
+- **사용 중이거나 읽기 전용인 파일**은 자동으로 닫거나 보호를 풀지 않습니다. 열어 둔 문서를 저장하고 닫은 뒤 어느 파일이 최신인지 직접 확인하세요. 접근에 실패했다면 해당 폴더에 파일을 저장할 수 있는지도 확인하세요.
+- **같은 이름으로 바뀔 파일이 한꺼번에 들어오면** 모두 그대로 둡니다. 감시를 중지할 때까지 그 이름의 새 파일도 자동으로 정리하지 않습니다.
+- **정리 도중 PC가 꺼졌거나 복구가 멈췄다면** 안내에 나온 경로, 감시 폴더와 `_history`를 함께 살펴보세요. 이전 파일이 `.dvm-….pending` 같은 임시 이름으로, 새 파일은 번호가 붙은 채로 남을 수 있습니다. 자동으로 복원하는 기능은 없으므로 내용을 확인하기 전에는 지우지 마세요.
 
-위 내용은 파일을 정리하다가 멈췄을 때 생길 수 있는 상황입니다. **안내에 나온 이전 파일과 새 파일의 위치를 모두 확인하세요.** 남은 파일을 한꺼번에 지우지 마세요. 자동으로 복원하는 화면은 없습니다.
+<span id="_7"></span>
 
-## 제거와 지원 범위
+## 복구와 제거 {#maintenance}
 
-<!-- tool-figure:download-manager-support:start -->
-<figure class="tool-figure">
-  <picture>
-    <source media="(max-width: 760px)" srcset="../../assets/tool-guides/download-manager-support-mobile.svg" width="320" height="432">
-    <img src="../../assets/tool-guides/download-manager-support.svg" width="720" height="244" alt="Windows 11 x64: PC 내부 NTFS 폴더 한 곳 하위 폴더까지 찾지 않음 / 종료한 뒤 제거: 알림 영역에서 종료 선택 Windows 설치된 앱에서 제거 / 사용자 자료는 보존: 감시 폴더와 _history 유지 사용자 실행 설정도 유지" loading="lazy" decoding="async">
-  </picture>
-  <figcaption>지원하는 로컬 폴더 한 곳에 저장된 파일을 처리합니다. 제거해도 자료는 남으며, 구버전 확장을 사용했다면 종료한 뒤 새 프로그램을 실행합니다.</figcaption>
-</figure>
-<!-- tool-figure:download-manager-support:end -->
+시계 옆 아이콘에서 **종료**를 누른 뒤 같은 설치 파일을 다시 엽니다. **복구** 또는 **제거**를 고르세요. Windows의 **설정 → 앱 → 설치된 앱 → DownloadVersionManager Watcher**에서도 제거할 수 있습니다. 감시 폴더의 파일과 `_history`, 사용자 실행 설정은 남습니다.
 
-알림 영역 아이콘 메뉴의 **종료**로 프로그램을 완전히 끝낸 뒤 Windows의 설치된 앱에서 **DownloadVersionManager Watcher**를 제거합니다. 감시 폴더의 파일·`_history`와 사용자 실행 설정은 보존합니다. 새 버전은 구버전 0.1.0 설치와 브라우저 등록을 자동으로 바꾸지 않습니다. 같은 폴더를 처리하는 구버전 확장은 끈 뒤 이 버전을 실행하세요.
+<span id="_8"></span>
 
-64비트 Windows 11에서 PC 내부 저장장치의 폴더 한 곳을 대상으로 합니다. Windows가 파일을 저장하는 방식은 NTFS여야 합니다. 하위 폴더까지 찾지는 않습니다. 네트워크 폴더, 온라인 저장소에 연결된 폴더와 ARM64 방식의 PC는 지원 대상에 포함하지 않습니다. 브라우저나 웹 프로그램이 해당 폴더에 저장한 파일만 처리하며 모든 앱의 모든 저장 위치를 감지하지 않습니다.
+### 이전 버전을 쓰는 경우 {#versions}
 
-브라우저 다운로드 목록에는 이름을 바꾸기 전 위치가 남을 수 있습니다. 최종 파일은 감시 폴더에서 확인하세요.
-
-감시하는 동안 이 프로그램 한 개가 켜져 있습니다. Windows가 뒤에서 관리하는 별도 프로그램을 설치하지 않습니다. 자동으로 새 버전을 설치하거나 파일을 온라인 저장소로 보내지 않습니다.
-
-## 이전 버전에서 바뀐 점
-
-<!-- tool-figure:download-manager-versions:start -->
-<figure class="tool-figure">
-  <picture>
-    <source media="(max-width: 760px)" srcset="../../assets/tool-guides/download-manager-versions-mobile.svg" width="320" height="288">
-    <img src="../../assets/tool-guides/download-manager-versions.svg" width="720" height="244" alt="0.2.0: 창을 닫으면 프로그램 종료 이전 파일은 보관 작업 시각으로 / 0.2.1: 알림 영역의 종료로 끝내기 이전 파일은 마지막 수정 시각으로" loading="lazy" decoding="async">
-  </picture>
-  <figcaption>버전에 따라 창을 닫는 동작과 보관 파일 이름의 기준이 다릅니다. 0.2.1은 설치 실패 뒤 설치 정보가 남는 문제도 고쳤습니다.</figcaption>
-</figure>
-<!-- tool-figure:download-manager-versions:end -->
-
-[0.2.0 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/download-version-manager-v0.2.0)에서 이전 버전의 파일을 찾을 수 있습니다. 0.2.0은 창을 닫으면 프로그램을 끝내며 보관 파일 이름에는 보관 작업 시각을 사용합니다. 0.2.1은 알림 영역의 **종료**로 끝내며, 보관 파일 이름에는 파일의 마지막 수정 시각을 사용합니다. 설치 실패 뒤 설치됐다는 정보가 남는 문제의 수정도 포함합니다.
+[0.2.0](https://github.com/prozac0401/Workspace/releases/tag/download-version-manager-v0.2.0)에서는 창을 닫으면 감시도 끝났고, 파일을 보관한 시각으로 이름을 붙였습니다. 0.2.1에서는 시계 옆 아이콘에서 종료하며, 이전 파일을 마지막으로 수정한 시각을 씁니다. 0.1.0의 브라우저 확장은 자동으로 제거되지 않으므로 같은 폴더를 처리한다면 먼저 꺼 두세요.

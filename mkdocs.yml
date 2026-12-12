@@ -1,5 +1,5 @@
-site_name: Workspace · 자료 정리와 업무 안내
-site_description: 파일과 메일을 찾기 쉽게 정리하고, 폴더에 진행 상태를 표시하고, 다음 할 일을 확인하는 방법
+site_name: Workspace
+site_description: Windows와 Excel에서 쓰는 업무 도구, 파일과 메일 정리법, 사내 교육 실습과 Excel 달력
 site_url: https://prozac0401.github.io/Workspace/
 exclude_docs: |
   **
@@ -40,250 +40,20 @@ exclude_docs: |
   !/tools/download-version-manager/index.md
   !/tools/office-automation/index.md
   !/assets/extra.css
+  !/assets/practice.js
   !/assets/folderstate.png
-  !/assets/handbook/workspace-flow.webp
-  !/assets/handbook/work-lifecycle.webp
-  !/assets/handbook/quiet-workspace.webp
-  !/assets/handbook/focused-folder.webp
-  !/assets/handbook/decision-checklist.webp
-  !/assets/handbook/work-safety.webp
-  !/assets/education-examples/compare.png
-  !/assets/education-examples/paste.png
-  !/assets/education-examples/export.png
-  !/assets/education-examples/collect.png
-  !/assets/education-examples/image.png
-  !/assets/education-examples/bookmark.png
-  !/assets/education-examples/state.png
-  !/assets/tool-guides/bookmark-guide-apps-mobile.svg
-  !/assets/tool-guides/bookmark-guide-apps.svg
-  !/assets/tool-guides/bookmark-guide-backup-mobile.svg
-  !/assets/tool-guides/bookmark-guide-backup.svg
-  !/assets/tool-guides/bookmark-guide-custom-path-mobile.svg
-  !/assets/tool-guides/bookmark-guide-custom-path.svg
-  !/assets/tool-guides/bookmark-guide-download-mobile.svg
-  !/assets/tool-guides/bookmark-guide-download.svg
-  !/assets/tool-guides/bookmark-guide-maintenance-mobile.svg
-  !/assets/tool-guides/bookmark-guide-maintenance.svg
-  !/assets/tool-guides/bookmark-guide-manage-mobile.svg
-  !/assets/tool-guides/bookmark-guide-manage.svg
-  !/assets/tool-guides/bookmark-guide-notepad-mobile.svg
-  !/assets/tool-guides/bookmark-guide-notepad.svg
-  !/assets/tool-guides/bookmark-guide-office-site-mobile.svg
-  !/assets/tool-guides/bookmark-guide-office-site.svg
-  !/assets/tool-guides/bookmark-guide-settings-mobile.svg
-  !/assets/tool-guides/bookmark-guide-settings.svg
-  !/assets/tool-guides/bookmark-guide-start-mobile.svg
-  !/assets/tool-guides/bookmark-guide-start.svg
-  !/assets/tool-guides/bookmark-guide-stickers-mobile.svg
-  !/assets/tool-guides/bookmark-guide-stickers.svg
-  !/assets/tool-guides/bookmark-guide-sticker-arrangement-mobile.svg
-  !/assets/tool-guides/bookmark-guide-sticker-arrangement.svg
-  !/assets/tool-guides/bookmark-guide-sticker-visibility-mobile.svg
-  !/assets/tool-guides/bookmark-guide-sticker-visibility.svg
-  !/assets/tool-guides/bookmark-guide-troubleshooting-mobile.svg
-  !/assets/tool-guides/bookmark-guide-troubleshooting.svg
-  !/assets/tool-guides/bookmark-guide-url-mobile.svg
-  !/assets/tool-guides/bookmark-guide-url.svg
-  !/assets/tool-guides/download-manager-first-review-mobile.svg
-  !/assets/tool-guides/download-manager-first-review.svg
-  !/assets/tool-guides/download-manager-new-file-mobile.svg
-  !/assets/tool-guides/download-manager-new-file.svg
-  !/assets/tool-guides/download-manager-preserve-mobile.svg
-  !/assets/tool-guides/download-manager-preserve.svg
-  !/assets/tool-guides/download-manager-start-mobile.svg
-  !/assets/tool-guides/download-manager-start.svg
-  !/assets/tool-guides/download-manager-support-mobile.svg
-  !/assets/tool-guides/download-manager-support.svg
-  !/assets/tool-guides/download-manager-tray-mobile.svg
-  !/assets/tool-guides/download-manager-tray.svg
-  !/assets/tool-guides/download-manager-versions-mobile.svg
-  !/assets/tool-guides/download-manager-versions.svg
-  !/assets/tool-guides/excel-compare-mobile.svg
-  !/assets/tool-guides/excel-compare.svg
-  !/assets/tool-guides/excel-download-mobile.svg
-  !/assets/tool-guides/excel-download.svg
-  !/assets/tool-guides/excel-install-mobile.svg
-  !/assets/tool-guides/excel-install.svg
-  !/assets/tool-guides/excel-limits-mobile.svg
-  !/assets/tool-guides/excel-limits.svg
-  !/assets/tool-guides/excel-maintenance-mobile.svg
-  !/assets/tool-guides/excel-maintenance.svg
-  !/assets/tool-guides/excel-results-mobile.svg
-  !/assets/tool-guides/excel-results.svg
-  !/assets/tool-guides/excel-settings-mobile.svg
-  !/assets/tool-guides/excel-settings.svg
-  !/assets/tool-guides/excel-snapshot-mobile.svg
-  !/assets/tool-guides/excel-snapshot.svg
-  !/assets/tool-guides/filelist-ai-batch-mobile.svg
-  !/assets/tool-guides/filelist-ai-batch.svg
-  !/assets/tool-guides/filelist-ai-dialogue-mobile.svg
-  !/assets/tool-guides/filelist-ai-dialogue.svg
-  !/assets/tool-guides/filelist-ai-inventory-mobile.svg
-  !/assets/tool-guides/filelist-ai-inventory.svg
-  !/assets/tool-guides/filelist-ai-organization-mobile.svg
-  !/assets/tool-guides/filelist-ai-organization.svg
-  !/assets/tool-guides/filelist-ai-review-mobile.svg
-  !/assets/tool-guides/filelist-ai-review.svg
-  !/assets/tool-guides/filelist-ai-simple-copy-mobile.svg
-  !/assets/tool-guides/filelist-ai-simple-copy.svg
-  !/assets/tool-guides/filelist-ai-structure-mobile.svg
-  !/assets/tool-guides/filelist-ai-structure.svg
-  !/assets/tool-guides/filelist-collect-mobile.svg
-  !/assets/tool-guides/filelist-collect.svg
-  !/assets/tool-guides/filelist-download-mobile.svg
-  !/assets/tool-guides/filelist-download.svg
-  !/assets/tool-guides/filelist-duplicates-mobile.svg
-  !/assets/tool-guides/filelist-duplicates.svg
-  !/assets/tool-guides/filelist-list-mobile.svg
-  !/assets/tool-guides/filelist-list.svg
-  !/assets/tool-guides/filelist-results-mobile.svg
-  !/assets/tool-guides/filelist-results.svg
-  !/assets/tool-guides/folderstate-guide-advanced-mobile.svg
-  !/assets/tool-guides/folderstate-guide-advanced.svg
-  !/assets/tool-guides/folderstate-guide-buttons-mobile.svg
-  !/assets/tool-guides/folderstate-guide-buttons.svg
-  !/assets/tool-guides/folderstate-guide-download-mobile.svg
-  !/assets/tool-guides/folderstate-guide-download.svg
-  !/assets/tool-guides/folderstate-guide-error-codes-mobile.svg
-  !/assets/tool-guides/folderstate-guide-error-codes.svg
-  !/assets/tool-guides/folderstate-guide-explorer-mobile.svg
-  !/assets/tool-guides/folderstate-guide-explorer.svg
-  !/assets/tool-guides/folderstate-guide-files-mobile.svg
-  !/assets/tool-guides/folderstate-guide-files.svg
-  !/assets/tool-guides/folderstate-guide-icon-refresh-mobile.svg
-  !/assets/tool-guides/folderstate-guide-icon-refresh.svg
-  !/assets/tool-guides/folderstate-guide-installation-mobile.svg
-  !/assets/tool-guides/folderstate-guide-installation.svg
-  !/assets/tool-guides/folderstate-guide-logs-mobile.svg
-  !/assets/tool-guides/folderstate-guide-logs.svg
-  !/assets/tool-guides/folderstate-guide-maintenance-mobile.svg
-  !/assets/tool-guides/folderstate-guide-maintenance.svg
-  !/assets/tool-guides/folderstate-guide-master-mobile.svg
-  !/assets/tool-guides/folderstate-guide-master.svg
-  !/assets/tool-guides/folderstate-guide-next-ui-mobile.svg
-  !/assets/tool-guides/folderstate-guide-next-ui.svg
-  !/assets/tool-guides/folderstate-guide-portable-mobile.svg
-  !/assets/tool-guides/folderstate-guide-portable.svg
-  !/assets/tool-guides/folderstate-guide-remove-mobile.svg
-  !/assets/tool-guides/folderstate-guide-remove.svg
-  !/assets/tool-guides/folderstate-guide-repair-mobile.svg
-  !/assets/tool-guides/folderstate-guide-repair.svg
-  !/assets/tool-guides/folderstate-guide-requirements-mobile.svg
-  !/assets/tool-guides/folderstate-guide-requirements.svg
-  !/assets/tool-guides/folderstate-guide-reset-mobile.svg
-  !/assets/tool-guides/folderstate-guide-reset.svg
-  !/assets/tool-guides/folderstate-guide-start-mobile.svg
-  !/assets/tool-guides/folderstate-guide-start.svg
-  !/assets/tool-guides/folderstate-guide-state-choice-mobile.svg
-  !/assets/tool-guides/folderstate-guide-state-choice.svg
-  !/assets/tool-guides/folderstate-guide-states-mobile.svg
-  !/assets/tool-guides/folderstate-guide-states.svg
-  !/assets/tool-guides/folderstate-guide-troubleshooting-mobile.svg
-  !/assets/tool-guides/folderstate-guide-troubleshooting.svg
-  !/assets/tool-guides/folderstate-guide-update-mobile.svg
-  !/assets/tool-guides/folderstate-guide-update.svg
-  !/assets/tool-guides/folderstate-guide-use-mobile.svg
-  !/assets/tool-guides/folderstate-guide-use.svg
-  !/assets/tool-guides/image-copy-save-before-install-mobile.svg
-  !/assets/tool-guides/image-copy-save-before-install.svg
-  !/assets/tool-guides/image-copy-save-copy-mobile.svg
-  !/assets/tool-guides/image-copy-save-copy.svg
-  !/assets/tool-guides/image-copy-save-install-mobile.svg
-  !/assets/tool-guides/image-copy-save-install.svg
-  !/assets/tool-guides/image-copy-save-maintenance-mobile.svg
-  !/assets/tool-guides/image-copy-save-maintenance.svg
-  !/assets/tool-guides/image-copy-save-save-mobile.svg
-  !/assets/tool-guides/image-copy-save-save.svg
-  !/assets/tool-guides/image-copy-save-scope-mobile.svg
-  !/assets/tool-guides/image-copy-save-scope.svg
-  !/assets/tool-guides/image-copy-save-troubleshooting-mobile.svg
-  !/assets/tool-guides/image-copy-save-troubleshooting.svg
-  !/assets/tool-guides/office-common-mobile.svg
-  !/assets/tool-guides/office-common.svg
-  !/assets/tool-guides/office-download-mobile.svg
-  !/assets/tool-guides/office-download.svg
-  !/assets/tool-guides/office-formats-mobile.svg
-  !/assets/tool-guides/office-formats.svg
-  !/assets/tool-guides/office-maintenance-mobile.svg
-  !/assets/tool-guides/office-maintenance.svg
-  !/assets/tool-guides/office-merge-mobile.svg
-  !/assets/tool-guides/office-merge.svg
-  !/assets/tool-guides/office-outputs-mobile.svg
-  !/assets/tool-guides/office-outputs.svg
-  !/assets/tool-guides/office-prepare-mobile.svg
-  !/assets/tool-guides/office-prepare.svg
-  !/assets/tool-guides/office-protection-mobile.svg
-  !/assets/tool-guides/office-protection.svg
-  !/assets/tool-guides/office-resume-mobile.svg
-  !/assets/tool-guides/office-resume.svg
-  !/assets/tool-guides/office-settings-mobile.svg
-  !/assets/tool-guides/office-settings.svg
-  !/assets/tool-guides/office-split-mobile.svg
-  !/assets/tool-guides/office-split.svg
-  !/assets/tool-guides/office-start-mobile.svg
-  !/assets/tool-guides/office-start.svg
-  !/assets/tool-guides/office-template-mobile.svg
-  !/assets/tool-guides/office-template.svg
-  !/assets/tool-guides/office-trial-mobile.svg
-  !/assets/tool-guides/office-trial.svg
-  !/assets/tool-guides/office-troubleshooting-mobile.svg
-  !/assets/tool-guides/office-troubleshooting.svg
-  !/assets/tool-guides/selection-export-before-download-mobile.svg
-  !/assets/tool-guides/selection-export-before-download.svg
-  !/assets/tool-guides/selection-export-download-mobile.svg
-  !/assets/tool-guides/selection-export-download.svg
-  !/assets/tool-guides/selection-export-export-mobile.svg
-  !/assets/tool-guides/selection-export-export.svg
-  !/assets/tool-guides/selection-export-faq-excel-copy-mobile.svg
-  !/assets/tool-guides/selection-export-faq-excel-copy.svg
-  !/assets/tool-guides/selection-export-faq-format-mobile.svg
-  !/assets/tool-guides/selection-export-faq-format.svg
-  !/assets/tool-guides/selection-export-faq-layout-mobile.svg
-  !/assets/tool-guides/selection-export-faq-layout.svg
-  !/assets/tool-guides/selection-export-faq-limits-mobile.svg
-  !/assets/tool-guides/selection-export-faq-limits.svg
-  !/assets/tool-guides/selection-export-faq-mobile.svg
-  !/assets/tool-guides/selection-export-faq-original-mobile.svg
-  !/assets/tool-guides/selection-export-faq-original.svg
-  !/assets/tool-guides/selection-export-faq-save-mobile.svg
-  !/assets/tool-guides/selection-export-faq-save.svg
-  !/assets/tool-guides/selection-export-faq-scroll-mobile.svg
-  !/assets/tool-guides/selection-export-faq-scroll.svg
-  !/assets/tool-guides/selection-export-faq-selection-mobile.svg
-  !/assets/tool-guides/selection-export-faq-selection.svg
-  !/assets/tool-guides/selection-export-faq-startup-mobile.svg
-  !/assets/tool-guides/selection-export-faq-startup.svg
-  !/assets/tool-guides/selection-export-faq-tabs-mobile.svg
-  !/assets/tool-guides/selection-export-faq-tabs.svg
-  !/assets/tool-guides/selection-export-faq-values-mobile.svg
-  !/assets/tool-guides/selection-export-faq-values.svg
-  !/assets/tool-guides/selection-export-faq-visible-mobile.svg
-  !/assets/tool-guides/selection-export-faq-visible.svg
-  !/assets/tool-guides/selection-export-faq.svg
-  !/assets/tool-guides/selection-export-install-mobile.svg
-  !/assets/tool-guides/selection-export-install.svg
-  !/assets/tool-guides/selection-export-maintenance-mobile.svg
-  !/assets/tool-guides/selection-export-maintenance.svg
-  !/assets/tool-guides/selection-export-supported-range-mobile.svg
-  !/assets/tool-guides/selection-export-supported-range.svg
-  !/assets/tool-guides/selection-export-troubleshooting-mobile.svg
-  !/assets/tool-guides/selection-export-troubleshooting.svg
-  !/assets/tool-guides/visible-paste-download-mobile.svg
-  !/assets/tool-guides/visible-paste-download.svg
-  !/assets/tool-guides/visible-paste-install-mobile.svg
-  !/assets/tool-guides/visible-paste-install.svg
-  !/assets/tool-guides/visible-paste-limits-mobile.svg
-  !/assets/tool-guides/visible-paste-limits.svg
-  !/assets/tool-guides/visible-paste-maintenance-mobile.svg
-  !/assets/tool-guides/visible-paste-maintenance.svg
-  !/assets/tool-guides/visible-paste-troubleshooting-mobile.svg
-  !/assets/tool-guides/visible-paste-troubleshooting.svg
-  !/assets/tool-guides/visible-paste-undo-mobile.svg
-  !/assets/tool-guides/visible-paste-undo.svg
-  !/assets/tool-guides/visible-paste-use-mobile.svg
-  !/assets/tool-guides/visible-paste-use.svg
-  !/assets/tool-guides/visible-paste-values-mobile.svg
-  !/assets/tool-guides/visible-paste-values.svg
+  !/assets/screens/bookmark-assets.png
+  !/assets/screens/bookmark-selection.png
+  !/assets/screens/compare-assets.png
+  !/assets/screens/downloads-assets.png
+  !/assets/screens/export-assets.png
+  !/assets/screens/files-assets.png
+  !/assets/screens/folders-assets.png
+  !/assets/screens/image-assets.png
+  !/assets/screens/office-assets.png
+  !/assets/screens/january-preview.png
+  !/assets/screens/office-fields.png
+  !/assets/screens/paste-assets.png
   # Material theme resources; check-site.py rejects unreviewed docs assets here.
   !/assets/images/favicon.png
   !/assets/stylesheets/**
@@ -293,7 +63,7 @@ theme:
   language: ko
   font: false
   icon:
-    logo: material/folder-check-outline
+    logo: material/folder-check
   palette:
     - scheme: default
       primary: custom
@@ -309,6 +79,7 @@ theme:
         name: 밝은 화면으로 전환
   features:
     - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.top
     - navigation.footer
@@ -328,7 +99,11 @@ markdown_extensions:
   - md_in_html
   - tables
   - toc:
-      permalink: true
+      permalink: false
+      toc_depth: 3
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.tasklist:
@@ -338,34 +113,38 @@ extra_css:
   - assets/calendar/calendar.css
 extra_javascript:
   - assets/calendar/boot.js
+  - assets/practice.js
 nav:
-  - Workspace:
-      - 시작:
-          - 안내 첫 화면: index.md
-          - 지금 할 일 찾기: quick-reference.md
-          - 자료 정리의 10가지 습관: principles.md
-          - 업무 하나로 시작하기: getting-started.md
-          - 교육 업무에 도구 써 보기: education-operations.md
-          - 회사에서 정할 항목: policies/decisions.md
-      - 자료와 업무 정리:
-          - 자료를 둘 곳 정하기: policies/workspace.md
-          - 반복 업무 시작과 일정 관리: policies/kits.md
+  - 프로그램:
+      - 업무 도구 모음: index.md
+      - Excel 명단 관리:
+          - Excel 명단 비교: tools/excel-list-compare/index.md
+          - 보이는 칸 붙여넣기: tools/visible-cells-paste/index.md
+          - 선택범위 내보내기: tools/excel-selection-export/index.md
+      - 파일과 그림:
+          - 파일 목록을 Excel로: tools/file-list-to-excel/index.md
+          - 다운로드 이름 유지: tools/download-version-manager/index.md
+          - 그림 복사·저장: tools/image-copy-save/guide.md
+      - 문서와 업무 관리:
+          - 오피스 자동화: tools/office-automation/index.md
+          - 업무 책갈피: tools/bookmark/index.md
+          - FolderState: tools/folderstate/index.md
+  - 자료 정리:
+      - 상황별 자료 정리: quick-reference.md
+      - 첫 폴더 만들기:
+          - 교육 준비로 배우는 폴더 정리: getting-started.md
+          - 자료 정리 습관 10가지: principles.md
+          - 파일을 어디에 둘까?: policies/workspace.md
+      - 일하는 동안:
+          - 반복 업무와 일정 관리: policies/kits.md
           - 파일 이름과 메일 정리: policies/files-email.md
-          - 끝난 업무 보관과 자료 보호: policies/archive-security.md
-      - 프로그램 받기:
-          - FolderState 설치·사용: tools/folderstate/index.md
-          - Excel 명단 비교 설치·사용: tools/excel-list-compare/index.md
-          - 업무 책갈피 설치·사용: tools/bookmark/index.md
-          - 선택범위 내보내기 설치·사용: tools/excel-selection-export/index.md
-          - 탐색기 파일 목록을 Excel로: tools/file-list-to-excel/index.md
-          - 보이는 칸 붙여넣기 설치·사용: tools/visible-cells-paste/index.md
-          - 그림 복사·저장 설치·사용: tools/image-copy-save/guide.md
-          - 다운로드 이름 유지 설치·사용: tools/download-version-manager/index.md
-          - 오피스 자동화 도구 받기·사용: tools/office-automation/index.md
-      - 불편할 때 더 살펴보기:
-          - 반복되는 불편 줄이기: policies/work-efficiency.md
-          - 일을 이어서 하고 다른 사람에게 넘기기: policies/folder-workflow.md
-  - 달력: calendar/index.md
+          - 요청 관리와 반복 작업 줄이기: policies/work-efficiency.md
+      - 마무리와 인수인계:
+          - 회신 확인과 인수인계: policies/folder-workflow.md
+          - 끝난 업무 보관과 백업: policies/archive-security.md
+          - 회사에서 정할 항목: policies/decisions.md
+  - 교육 실습: education-operations.md
+  - 달력 만들기: calendar/index.md
 validation:
   nav:
     omitted_files: info
