@@ -15,7 +15,7 @@ hide:
   <div class="workspace">
     <div class="settings">
       <section class="card year-card" aria-labelledby="calendar-data-heading">
-        <h2 id="calendar-data-heading">1. 연도 선택</h2>
+        <h2 id="calendar-data-heading"><span class="step">1</span> 연도 선택</h2>
         <label class="visually-hidden" for="year">달력 연도</label>
         <div class="year-control"><input id="year" type="number" min="1983" max="2099" step="1" required inputmode="numeric" aria-describedby="yearHelp"><span>년</span><span id="yearHelp" class="hint">1983~2099년</span></div>
         <label class="lunar-option" for="showLunar"><input id="showLunar" type="checkbox" aria-describedby="lunarRangeHelp"><span>음력 날짜도 표시</span></label>
@@ -25,7 +25,7 @@ hide:
         <button id="manualMode" class="text-button" type="button" hidden>공휴일 없이 내 일정만 사용</button>
       </section>
       <section class="card" aria-labelledby="calendar-manual-heading">
-        <h2 id="calendar-manual-heading">2. 내 일정 추가 <small>선택 사항</small></h2>
+        <h2 id="calendar-manual-heading"><span class="step">2</span> 내 일정 추가 <small>선택 사항</small></h2>
         <form id="holidayForm">
           <div class="schedule-scroll" tabindex="0" role="region" aria-label="내 일정 입력">
             <div class="schedule-row">
@@ -35,14 +35,17 @@ hide:
               <button id="saveHoliday" class="secondary" type="submit">추가</button>
             </div>
           </div>
-          <button id="cancelEdit" type="button" class="text-button">입력 비우기</button>
         </form>
-        <p id="formError" role="alert" class="error"></p><ul id="manualList" class="holiday-list"></ul>
-        <button id="backupManual" class="secondary" type="button">일정 백업 (JSON)</button>
-        <button id="importManual" class="secondary" type="button">일정 가져오기 (JSON)</button>
+        <p id="formError" role="alert" class="error"></p>
+        <div class="manual-actions">
+          <button id="cancelEdit" type="button" class="text-button" form="holidayForm">입력 비우기</button>
+          <button id="backupManual" class="secondary" type="button">일정 백업 <span>(JSON)</span></button>
+          <button id="importManual" class="secondary" type="button">일정 가져오기 <span>(JSON)</span></button>
+        </div>
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
         <p class="hint">페이지를 닫거나 새로고침하면 입력한 일정이 사라집니다. 나중에 다시 쓰려면 <strong>일정 백업</strong>으로 저장해 두세요. 파일을 가져오면 해당 연도에 입력한 일정이 백업한 내용으로 바뀝니다.</p>
         <p id="backupStatus" role="status" aria-live="polite"></p>
+        <ul id="manualList" class="holiday-list"></ul>
       </section>
       <section class="card formatting-card" aria-label="달력 서식">
         <details>
@@ -75,7 +78,7 @@ hide:
     </div>
     <div class="main-column">
       <section class="card review" aria-labelledby="calendar-preview-heading">
-        <h2 id="calendar-preview-heading">3. 미리보기와 다운로드</h2>
+        <h2 id="calendar-preview-heading"><span class="step">3</span> 미리보기와 다운로드</h2>
         <label id="manualReviewWrap" class="check" hidden><input type="checkbox" id="manualReview"><span>공휴일 없이 내 일정만 넣어 만듭니다.</span></label>
         <div class="actions"><button id="previewButton" class="secondary" type="button" disabled>12개월 미리보기</button><button id="download" class="primary" type="button" disabled>Excel 다운로드</button></div>
         <p id="exportStatus" role="status" aria-live="polite" class="hint"></p>
