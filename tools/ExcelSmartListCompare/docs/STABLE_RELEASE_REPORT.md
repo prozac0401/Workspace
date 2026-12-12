@@ -29,3 +29,15 @@ Windows 11 빌드 22631과 64비트 Excel 16.0 빌드 20625에서 별도 Excel�
 기존 0.2.1 설치 스크립트의 두 버전 선언만 바꿨습니다. 설치·제거 명령과 Inno 설치 동작을 유지했습니다. 이번 EXE의 실제 설치·업그레이드·제거 전 과정, 실제 Esc 입력과 완료 팝업, 모든 Office 환경, 10만 개씩 전부 다른 목록의 정상 완료는 확인하지 않았습니다. 조직별 설치 승인과 코드 서명은 별도입니다.
 
 검증 ZIP의 `Build-Manifest.json`에서 포장에 사용한 소스 커밋, 설치 구성 파일과 배포 파일의 해시를 확인할 수 있습니다. 사용자 경로, 원시 진단 기록과 업무 데이터는 포함하지 않습니다.
+
+## 공개 배포 확인
+
+2026-12-13에 [0.2.2 배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/excel-smart-list-compare-v0.2.2)에 게시했습니다. 태그가 가리키는 [소스 커밋](https://github.com/prozac0401/Workspace/commit/d8c7f7eb83f9dadd3863e25c6a902f23a50ef510)은 검증 ZIP의 빌드 기록과 일치합니다. 검증 ZIP에 담긴 보고서는 게시 전까지의 확인 내용을 담고 있습니다.
+
+로그인 없이 설치 EXE, 사용자 ZIP, 검증 ZIP과 각 파일의 SHA-256 확인 파일을 다시 받았습니다. 여섯 파일 모두 게시 전 파일과 바이트 단위로 일치했습니다.
+
+| 파일 | SHA-256 |
+|---|---|
+| ExcelSmartListCompare-0.2.2-Setup.exe | `029417c2cc7913c2d930f060643900f038b17ea08ddc0274638a0b0115bf002e` |
+| ExcelSmartListCompare-0.2.2-win-x64.zip | `23461311d014e99bd120e6f02f6b3ec4356557d38bd3a204f373005dac78aa77` |
+| ExcelSmartListCompare-0.2.2-Verification.zip | `403b0f14a1bd05bdaf11b840d42f19761842643babf504fb985f855ff13a5782` |
