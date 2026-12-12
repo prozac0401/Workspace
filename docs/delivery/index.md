@@ -21,7 +21,7 @@
 | 도구와 버전 | 배포 상태 | 설치·사용 안내 | 배포와 확인 기록 |
 |---|---|---|---|
 | FolderState 0.1.3 | 일반 배포 | [설치·사용·문제 해결](../tools/folderstate/index.md) | [배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/folderstate-v0.1.3) · [일반 배포 전환](stable-tools-release-20261005.md) · [설치·복구·제거 확인](folderstate-lifecycle-20260926.md) |
-| Excel 명단 비교 0.2.1 | 일반 배포 | [설치·사용](../tools/excel-list-compare/index.md) | [배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/excel-smart-list-compare-v0.2.1) · [0.2.1 제작·확인 기록](../../tools/ExcelSmartListCompare/docs/STABLE_RELEASE_REPORT.md) |
+| Excel 명단 비교 0.2.2 | 일반 배포 | [설치·사용](../tools/excel-list-compare/index.md) | [배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/excel-smart-list-compare-v0.2.2) · [0.2.2 제작·확인 기록](../../tools/ExcelSmartListCompare/docs/STABLE_RELEASE_REPORT.md) |
 | 선택범위 내보내기 0.1.0-rc.11 | 평가판 | [설치·사용](../tools/excel-selection-export/index.md) | [배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/excel-selection-export-v0.1.0-rc.11) · [rc.11 확인 기록](excel-selection-export-rc11-20261003.md) |
 | 파일 목록을 Excel로 1.2.3 | 일반 배포 | [설치·사용](../tools/file-list-to-excel/index.md) | [2026-12-13에 확인한 배포 페이지](https://github.com/prozac0401/File-List-To-Excel/releases/tag/v1.2.3) · [초기 버전의 시험용 폴더 확인](filelist-synthetic-20260927.md) |
 | 보이는 칸 붙여넣기 0.2.0-rc.1 | 사전 공개 · MSI | [설치·사용](../tools/visible-cells-paste/index.md) | [배포 페이지](https://github.com/prozac0401/Workspace/releases/tag/visible-cells-paste-v0.2.0-rc.1) · [영역·MSI 검증·게시 기록](visible-cells-paste-msi-020rc1-20261021.md) |

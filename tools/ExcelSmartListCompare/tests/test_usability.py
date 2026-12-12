@@ -111,7 +111,7 @@ class UsabilitySourceContracts(unittest.TestCase):
 
     def test_product_preserves_external_excel_status(self):
         # Ignore the isolated regression fixture, which deliberately seeds text.
-        production = self.main.replace(procedure(self.main, "SLC_StatusPreservationTests"), "")
+        production = re.sub(r"(?ms)^Public Function SLC_StatusPreservationTests\(\).*?^End Function$", "", self.main)
         self.assertNotRegex(production, r"(?im)^\s*(?:Let\s+)?Application\.StatusBar\s*=")
         for name in ["RunSelection", "PreviewSnapshot", "SLC_Cancel", "PollCancellation"]:
             self.assertNotIn("StatusBar =", procedure(self.main, name))
@@ -124,8 +124,9 @@ class UsabilitySourceContracts(unittest.TestCase):
 
     def test_successful_comparison_obeys_keep_setting(self):
         run = procedure(self.main, "RunSelection")
-        self.assertIn("If Not keepFirst Then Set mPending = Nothing", run)
-        self.assertLess(run.index("Set completedResult = ShowComparison"), run.index("If Not keepFirst Then Set mPending = Nothing"))
+        reset = re.search(r"If Not keepFirst Then\s+Set mPending = Nothing\s+mIncludePath = False\s+End If", run)
+        self.assertIsNotNone(reset)
+        self.assertLess(run.index("Set completedResult = ShowComparison"), reset.start())
         self.assertIn("Set previousPending = mPending", run)
         self.assertIn("Set mPending = previousPending", run)
         clear = procedure(self.main, "SLC_Clear")
@@ -226,10 +227,47 @@ class UsabilitySourceContracts(unittest.TestCase):
         self.assertIn("FormatTable ws, outRow - 1, 10, True, 8", procedure(self.report, "WriteDifferences"))
         self.assertNotIn("WriteVariants", self.report)
         self.assertNotIn("VariantSamples", self.model)
-        self.assertIn("LocationSummary(a)", procedure(self.report, "WriteSummary"))
-        self.assertIn("ErrorSummary(a)", procedure(self.report, "WriteSummary"))
-        self.assertIn("OmittedOccurrences", procedure(self.report, "LocationSummary"))
-        self.assertIn("OmittedErrors", procedure(self.report, "ErrorSummary"))
+        summary = procedure(self.report, "WriteSummary")
+        self.assertIn("표시하지 않은 위치", procedure(self.report, "LocationSummary"))
+        self.assertIn("LocationSummary(a)", summary)
+        self.assertIn("비교할 때는 전체 개수를 셉니다", summary)
+        self.assertIn("첫 번째 목록 바꾸기", summary)
+
+    def test_preflight_clips_entire_axes_only_before_counting(self):
+        prepare = procedure(self.main, "PrepareParts")
+        self.assertRegex(prepare, r"(?s)For Each ar In sel.Areas\s+If ar.Rows.Count = sheetRows Or ar.Columns.Count = sheetColumns Then.*?Application.Intersect\(ar, used\)\s+Else\s+Set bounded = ar")
+        self.assertLess(prepare.index("scanCount > MAX_SCAN"), prepare.index("ar.SpecialCells"))
+        self.assertIn("visibleCount > MAX_VISIBLE", prepare)
+        self.assertIn("For Each ar In regions", prepare)
+
+    def test_paths_require_per_list_opt_in(self):
+        label = procedure(self.main, "SourceLabel")
+        self.assertIn("bookLabel = rng.Worksheet.Parent.Name", label)
+        self.assertIn("If mIncludePath Then bookLabel = rng.Worksheet.Parent.FullName", label)
+        self.assertEqual(label.count("FullName"), 1)
+        for name in ("SLC_AttachUI", "SettingsMenuXml", "SLC_SettingClick", "SLC_SettingPressed"):
+            self.assertIn('"includePath"', procedure(self.main, name))
+        self.assertIn("mBusy Or Not (mPending Is Nothing)", procedure(self.main, "SetIncludePath"))
+        self.assertNotIn("mIncludePath", procedure(self.main, "EncodeSettings"))
+        for name in ("SLC_Clear", "SLC_DetachUI"):
+            self.assertIn("mIncludePath = False", procedure(self.main, name))
+
+    def test_equal_and_difference_results_show_error_examples(self):
+        msg = procedure(self.main, "EqualityMessage")
+        self.assertIn("SLC_RulesText(a.CompareFullEmail, a.IgnoreCase)", msg)
+        self.assertIn("Format$(a.Total", msg)
+        for output in (msg, procedure(self.report, "WriteDifferences")):
+            for side in ("a", "b"):
+                self.assertIn(f"SLC_ErrorLocations({side})", output)
+        self.assertIn("list.ErrorCount - shown", procedure(self.report, "SLC_ErrorLocations"))
+
+    def test_buffer_reuse_preserves_all_ten_columns_and_safety(self):
+        add = procedure(self.report, "AddDifference")
+        self.assertEqual(re.findall(r"buffer\(fill, (\d+)\) =", add), [str(i) for i in range(1, 11)])
+        self.assertIn("SafeText(Mid$(key, 4))", add)
+        for side in ("a", "b"):
+            self.assertIn(f"SafeText(CStr({side}.Examples(key)))", add)
+        self.assertIn("If fill = OUTPUT_CHUNK Then FlushRows", add)
 
     def test_formula_like_raw_values_are_written_as_text(self):
         safe = procedure(self.report, "SafeText")

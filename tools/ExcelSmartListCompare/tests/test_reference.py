@@ -11,6 +11,11 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 ERROR = object()
 NUM = re.compile(r'^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,4})?$')
+NON_ASCII_TOKEN = r'[^\x00-\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]'
+LOCAL_ATOM = rf"(?:[a-zA-Z0-9!#$%&'*+/=?^_`{{|}}~-]|{NON_ASCII_TOKEN})+"
+DOMAIN_CHAR = rf'(?:[a-zA-Z0-9]|{NON_ASCII_TOKEN})'
+DOMAIN_LABEL = rf'{DOMAIN_CHAR}(?:(?:{DOMAIN_CHAR}|-)*{DOMAIN_CHAR})?'
+EMAIL = re.compile(rf'({LOCAL_ATOM}(?:\.{LOCAL_ATOM})*)@{DOMAIN_LABEL}(?:\.{DOMAIN_LABEL})*')
 
 
 def whitespace(s):
@@ -51,11 +56,11 @@ def normalize(v, full_email=False, ignore_case=False):
     s = whitespace(s)
     if not s:
         return ''
-    if s[:7].lower() == 'mailto:':
-        s = whitespace(s[7:])
-    p = s.find('@')
-    if not full_email and 0 < p < len(s)-1:
-        s = whitespace(s[:p])
+    if '@' in s:
+        address = s[7:].strip(' ') if s[:7].lower() == 'mailto:' else s
+        match = EMAIL.fullmatch(address)
+        if match:
+            s = address if full_email else match[1]
     integer = re.split('[.eE]', s.lstrip('+-'))[0]
     leading = len(integer) > 1 and integer[0] == '0'
     number = None if leading else canonical(s)
@@ -94,6 +99,28 @@ class NormalizationTests(unittest.TestCase):
     def test_email_domain_ignored(self): self.assertEqual(normalize('USER@a.com'), normalize('USER@b.com'))
     def test_email_plain(self): self.assertEqual(normalize(' user@a.com '), normalize('user'))
     def test_mailto(self): self.assertEqual(normalize('mailto: user@a.com'), normalize('user'))
+
+    def test_single_email_including_internal_domain(self):
+        for raw, local, address in (
+            (' MAILTO: User+tag@intra-net ', 'User+tag', 'User+tag@intra-net'),
+            ('홍길동@사내', '홍길동', '홍길동@사내'),
+            ("a.b'c@hq1.intra-test", "a.b'c", "a.b'c@hq1.intra-test"),
+        ):
+            for full, expected in ((False, local), (True, address)):
+                with self.subTest(raw=raw, full=full):
+                    self.assertEqual(normalize(raw, full), '#t:' + expected)
+                    self.assertEqual(normalize(raw, full, True), '#t:' + expected.lower())
+
+    def test_ordinary_text_and_unsupported_mail_forms_keep_the_whole_value(self):
+        for value in (
+            '발주 @ 서울', '발주 @ 부산', 'a\u2009@host', 'a@host@next', 'a@host;b@next',
+            'a@host, b@next', 'Name<a@host>', 'mailto:', 'mailto:123', 'mailto:a@host?subject=A',
+            'a@host/path', 'a@.host', 'a@host-', 'a@sub.-host', 'a..b@host', '@host', 'a@',
+        ):
+            for full in (True, False):
+                with self.subTest(value=value, full=full):
+                    self.assertEqual(normalize(value, full), '#t:' + value)
+
     def test_email_leading_zero(self): self.assertEqual(normalize('00123@a.com'), normalize('00123'))
     def test_email_numeric(self): self.assertEqual(normalize('123@a.com'), normalize(123))
     def test_case(self): self.assertNotEqual(normalize('ABC'), normalize('abc'))

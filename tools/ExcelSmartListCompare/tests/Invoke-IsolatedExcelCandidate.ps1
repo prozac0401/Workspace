@@ -7,13 +7,15 @@ param(
     [switch]$BuildOnly,
     [string]$SavedCandidate,
     [string]$SerializedAuditPath,
-    [ValidateSet('0.2.0-rc.10','0.2.0-rc.11','0.2.0-rc.12','0.2.0-rc.13','0.2.1')][string]$ExpectedReleaseVersion='0.2.0-rc.11'
+    [ValidateRange(0,100000)][int]$ReportBenchmarkSize=0,
+    [ValidateSet('0.2.0-rc.10','0.2.0-rc.11','0.2.0-rc.12','0.2.0-rc.13','0.2.1','0.2.2')][string]$ExpectedReleaseVersion='0.2.0-rc.11'
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 if($ProbeOnly -and $BuildOnly){throw 'Choose ProbeOnly or BuildOnly, not both.'}
 if($SavedCandidate -and ($ProbeOnly -or $BuildOnly)){throw 'SavedCandidate runs runtime checks only.'}
 if($SavedCandidate -and -not $SerializedAuditPath){throw 'SavedCandidate requires a read-only serialized audit.'}
+if($ReportBenchmarkSize -and ($ExpectedReleaseVersion -ne '0.2.2' -or -not $SavedCandidate)){throw 'Benchmark the verified 0.2.2 candidate only.'}
 $repoRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $toolRoot=Split-Path -Parent $PSScriptRoot
 $artifacts=[IO.Path]::GetFullPath((Join-Path $repoRoot 'artifacts'))
@@ -31,7 +33,7 @@ $sourceSnapshot=Join-Path $evidence 'source';[void][IO.Directory]::CreateDirecto
 $utf8=New-Object Text.UTF8Encoding($false)
 $audit=[ordered]@{
     schemaVersion=1;mode=$(if($SavedCandidate){'TestSavedCandidate'}elseif($ProbeOnly){'Probe'}elseif($BuildOnly){'BuildOnly'}else{'BuildAndTest'});status='NOT_RUN';phase='preflight'
-    runtimeTests=$(if($BuildOnly){'NOT_RUN: user-requested wording-only release'}else{'NOT_RUN'})
+    runtimeTests=$(if($BuildOnly){'NOT_RUN: build only'}else{'NOT_RUN'})
     startedUtc=[DateTime]::UtcNow.ToString('o');finishedUtc=$null;failure=$null;cleanupErrors=@()
     releaseVersion=$null;expectedSha256=$null;actualSha256=$null;finalSha256=$null;candidatePath=$null
     tests=@();owner=$null;existingExcelBefore=@();existingExcelPreserved=$null;excelExited=$null
@@ -46,7 +48,7 @@ $installedPath=$null;$installedManifest=$null;$installedSnapshot=$null;$security
 $accessSnapshotTaken=$false;$securityWritten=$false;$unknownBooks=$false;$ownedBooks=New-Object Collections.ArrayList
 $priorEnableEvents=$null
 $mutex=$null;$locked=$false;$exitCode=1
- $script:auditSequence=0
+$script:auditSequence=0
 function Save-Audit {
     $script:auditSequence++
     $json=$audit | ConvertTo-Json -Depth 18
@@ -153,6 +155,45 @@ function Close-OwnedBook($Book){
     $Book.Close($false)
     Set-Phase 'after-owned-book-close'
     [void]$ownedBooks.Remove($Book);Release-Com $Book
+}
+function Test-ComparisonCommands([string]$QualifiedPrefix) {
+    # The public commands open a new workbook. Verify its synthetic content
+    # before treating it as owned, even if another workbook became active.
+    Assert-OwnedWorkspace
+    $inputSheet=$harnessBook.Worksheets.Item(1)
+    $harnessBook.Activate()
+    $inputSheet.Range('A1').Value2='발주 @ 서울'
+    $inputSheet.Range('A2:A3').Value2='repeated'
+    $inputSheet.Range('B1').Value2='발주 @ 부산'
+    $inputSheet.Range('B2').Value2='repeated'
+    $inputSheet.Range('B3').Formula='=NA()'
+    $inputSheet.Range('B3').Calculate()
+    $harnessBook.Saved=$true
+    $before=[int]$excel.Workbooks.Count
+    $previousStatus=$excel.StatusBar
+    $inputSheet.Range('A1:A10').Select() | Out-Null
+    [void]$excel.Run($QualifiedPrefix+'SLC_Capture')
+    $inputSheet.Range('B1:B10').Select() | Out-Null
+    [void]$excel.Run($QualifiedPrefix+'SLC_Compare')
+    Assert-OwnedApplication
+    $result=$excel.ActiveWorkbook
+    if($excel.Workbooks.Count -ne $before+1 -or $result.Path -ne '' -or $result.Saved -or $result.Worksheets.Count -ne 1){throw 'Expected one new, unsaved result.'}
+    $sheet=$result.Worksheets.Item(1)
+    if($sheet.Name -cne '명단비교_결과' -or $sheet.Range('C9').Value2 -cne '발주 @ 서울' -or $sheet.Range('E11').Value2 -cne '발주 @ 부산' -or
+       $sheet.Range('B2').Value2 -cne ($harnessBook.Name+' / '+$inputSheet.Name+'!A1:A10')){throw 'Unexpected result identity or first/second text.'}
+    [void]$ownedBooks.Add($result)
+    if($sheet.AutoFilter.Range.Rows.Count -ne 4 -or $sheet.Range('D10').Value2 -ne 2 -or $sheet.Range('F10').Value2 -ne 1 -or
+       $sheet.Range('G10').Value2 -ne 1 -or $sheet.Range('I10').Value2 -cne 'A2' -or $sheet.Range('J10').Value2 -cne 'B2'){throw 'Unexpected counts or source locations.'}
+    if($sheet.Range('B6').Value2 -notlike '*빈칸 7개*' -or $sheet.Range('C6').Value2 -notlike '*빈칸 7개*' -or
+       $sheet.Range('D6').Value2 -notlike '*B3 (#N/A)*' -or $sheet.UsedRange.HasFormula -ne $false){throw 'Unexpected exclusions or formulas.'}
+    if(-not $harnessBook.Saved -or $inputSheet.Range('B3').Formula -cne '=NA()' -or $inputSheet.Range('A1').Value2 -cne '발주 @ 서울'){throw 'Source changed.'}
+    $afterStatus=$excel.StatusBar
+    if($afterStatus.GetType() -ne $previousStatus.GetType() -or $afterStatus -cne $previousStatus){throw 'Raw Excel status changed.'}
+    [void]$excel.Run($QualifiedPrefix+'SLC_Clear')
+    Release-Com $sheet
+    Release-Com $inputSheet
+    Close-OwnedBook $result
+    Assert-OwnedWorkspace
 }
 function Assert-SerializedSource($Book){
     $project=$null;$components=$null;$component=$null;$codeModule=$null
@@ -381,6 +422,9 @@ public static class SlcIsolatedBinding {
         if($ExpectedReleaseVersion -ceq '0.2.1'){
             $runtimeNames=@('SLC_UiProbe','SLC_StatusPreservationTests','SLC_UsabilityTests')
         }
+        if($ExpectedReleaseVersion -ceq '0.2.2'){
+            $runtimeNames=@('SLC_UiProbe','SLC_StatusPreservationTests','SLC_TestAll','SLC_UsabilityTests')
+        }
         foreach($name in $runtimeNames){
             Assert-OwnedWorkspace
             $audit.phase=$name;Save-Audit
@@ -389,6 +433,25 @@ public static class SlcIsolatedBinding {
             $audit.tests+=@([ordered]@{name=$name;status=$(if($passed){'PASS'}else{'FAIL'});result=$result;elapsedSeconds=$watch.Elapsed.TotalSeconds})
             Save-Audit;Assert-OwnedWorkspace
             if(-not $passed){throw ('Candidate test failed: '+$name)}
+        }
+        if($ExpectedReleaseVersion -ceq '0.2.2'){
+            Set-Phase 'public-comparison-commands'
+            Test-ComparisonCommands $q
+            $audit.publicCommands='PASS'
+            Save-Audit
+        }
+        if($ReportBenchmarkSize){
+            Assert-OwnedWorkspace
+            Set-Phase 'report-benchmark'
+            $result=[string]$excel.Run($q+'SLC_ReportBenchmark',$ReportBenchmarkSize)
+            $audit.benchmark=[ordered]@{
+                countPerList=$ReportBenchmarkSize;result=$result
+                writeSeconds=[double]$excel.Run($q+'SLC_ReportSeconds','write')
+                formatSeconds=[double]$excel.Run($q+'SLC_ReportSeconds','format')
+            }
+            Save-Audit
+            Assert-OwnedWorkspace
+            if(-not $result.StartsWith('PASS:',[StringComparison]::Ordinal)){throw ('Report benchmark failed: '+$result)}
         }
         $audit.phase='detach-candidate-ui';Save-Audit
         [void]$excel.Run($q+'SLC_DetachUI')

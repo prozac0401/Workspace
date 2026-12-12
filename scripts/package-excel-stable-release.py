@@ -1,4 +1,4 @@
-"""Package 0.2.1 with exact-file evidence using the existing Inno/ZIP helpers."""
+"""Package a stable Excel release with exact-file evidence using the existing Inno/ZIP helpers."""
 import argparse
 import importlib.util
 import json
@@ -8,7 +8,8 @@ import shutil
 
 REPO = Path(__file__).resolve().parents[1]
 TOOL = REPO / "tools/ExcelSmartListCompare"
-VERSION = "0.2.1"
+VERSION = "0.2.2"
+FILE_VERSION = VERSION + ".1"
 NAMES = ("Install.cmd", "Uninstall.cmd", "Setup.ps1", "README.md", "ExcelSmartListCompare.xlam")
 MACROS = ("InstallHash", "UninstallHash", "SetupHash", "ReadmeHash", "XlamHash")
 
@@ -47,10 +48,12 @@ def main():
                 ("excelExited", "existingExcelPreserved", "installedPreserved", "accessRestored"))):
             raise SystemExit("Owned-session cleanup and existing installation preservation must pass.")
     tests = runtime.get("tests", [])
-    if ({r.get("name") for r in tests} !=
-            {"SLC_UiProbe", "SLC_StatusPreservationTests", "SLC_UsabilityTests"}
-            or len(tests) != 3 or any(r.get("status") != "PASS" for r in tests)):
+    required_tests = {"SLC_UiProbe", "SLC_StatusPreservationTests", "SLC_TestAll", "SLC_UsabilityTests"}
+    if ({r.get("name") for r in tests} != required_tests
+            or len(tests) != len(required_tests) or any(r.get("status") != "PASS" for r in tests)):
         raise SystemExit("Required scoped runtime checks are missing.")
+    if runtime.get("publicCommands") != "PASS":
+        raise SystemExit("The public command checks must pass.")
     if audit.get("errors") or audit.get("scriptSha256") != pack.digest(pack.read(TOOL / "tests/audit_candidate.py")):
         raise SystemExit("Serialized source auditor changed or failed.")
     for name, expected in audit["sourceHashes"].items():
@@ -58,7 +61,7 @@ def main():
             raise SystemExit("Source changed after exact-file audit: " + name)
     setup = pack.read(TOOL / "Setup.ps1").decode("utf-8-sig")
     for name in ("Version", "InstallerVersion"):
-        if not re.search(r"(?m)^\$" + name + r" = '0\.2\.1'\s*$", setup):
+        if not re.search(r"(?m)^\$" + name + " = '" + re.escape(VERSION) + r"'\s*$", setup):
             raise SystemExit("Setup version differs from the candidate.")
     if pack.git("status", "--porcelain", "--untracked-files=normal"):
         raise SystemExit("Commit the reviewed source before packaging.")
@@ -79,13 +82,13 @@ def main():
     (payload / "PayloadHashes.iss").write_text(
         "".join('#define ' + macro + ' "' + hashes[name] + '"\n' for name, macro in zip(NAMES, MACROS)), encoding="ascii")
     (payload / "manager.id").write_text("SLC-68A45C44-2026-OneFile-1\n", encoding="ascii")
-    pack.VERSION, pack.FILE_VERSION = VERSION, "0.2.1.1"
+    pack.VERSION, pack.FILE_VERSION = VERSION, FILE_VERSION
     pack.EXE_NAME = "ExcelSmartListCompare-" + VERSION + "-Setup.exe"
     exe = pack.compile_installer(args, output, payload)
     exe_hash = pack.digest(pack.read(exe))
     commit = pack.git("rev-parse", "HEAD").decode("ascii").strip()
     renderer.render(TOOL / "docs/STABLE_USER_GUIDE.md", output / "QuickGuide.html",
-                    commit, title="Excel 명단 비교 0.2.1", html_names={})
+                    commit, title=f"Excel 명단 비교 {VERSION}", html_names={})
     user_files = {"Release/" + name: pack.read(payload / name) for name in NAMES}
     user_files["Release/QuickGuide.html"] = pack.read(output / "QuickGuide.html")
     user_files["Release/SHA256SUMS.txt"] = "".join(
@@ -99,10 +102,11 @@ def main():
         "zipSha256": pack.digest(pack.read(zip_path)),
         "installerSourceSha256": pack.digest(pack.read(TOOL / "installer/SingleFile.iss")),
         "packagerSha256": pack.digest(Path(__file__).read_bytes()),
-        "compilerSha256": pack.digest(pack.read(args.iscc)), "fileVersion": "0.2.1.1",
+        "compilerSha256": pack.digest(pack.read(args.iscc)), "fileVersion": FILE_VERSION,
         "evidenceSha256": {name: pack.digest(pack.read(path)) for name, path in
             (("build", args.build), ("sourceAudit", args.source_audit), ("runtime", args.runtime))},
         "runtimeTests": [{"name": r["name"], "status": r["status"], "result": r["result"]} for r in tests],
+        "publicCommands": runtime["publicCommands"],
         "limits": ["Final EXE lifecycle not rerun; installer actions unchanged except version literals.",
                    "Physical Esc and cancellation popup not retested; previous native evidence retained.",
                    "Other Office/Windows versions and company approval remain outside this scoped check."]}

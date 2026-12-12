@@ -29,7 +29,7 @@ FolderState RC1과 업무 책갈피 0.2.8을 이미 사용 중이라면 채널 �
 
 ## 시험과 재사용 근거
 
-- **Excel 새 실행 PASS:** 집중 소스 계약 16개, 저장 VBA 7개 모듈·RibbonX 일치, 실제 Excel 16.0 build 20430에서 UiProbe·상태 보존·기존 사용성 회귀, 정상 종료와 기존 RC13 설치/임시 접근 설정 보존. 처음 후보의 컴파일 FAIL은 유지하며 새 후보로 수정했습니다. 상세는 [0.2.1 실제 검증·게시 기록](../../tools/ExcelSmartListCompare/docs/STABLE_RELEASE_REPORT.md)을 따릅니다. 공개 자산 6개를 실제 다운로드해 포장 파일과 대조했고 PR #17의 Windows/Documentation CI는 SUCCESS입니다.
+- **Excel 새 실행 PASS:** 집중 소스 계약 16개, 저장 VBA 7개 모듈·RibbonX 일치, 실제 Excel 16.0 build 20430에서 UiProbe·상태 보존·기존 사용성 회귀, 정상 종료와 기존 RC13 설치/임시 접근 설정 보존. 처음 후보의 컴파일 FAIL은 유지하며 새 후보로 수정했습니다. 상세는 [0.2.1 실제 검증·게시 기록](../../tools/ExcelSmartListCompare/docs/RELEASE_021_REPORT.md)을 따릅니다. 공개 자산 6개를 실제 다운로드해 포장 파일과 대조했고 PR #17의 Windows/Documentation CI는 SUCCESS입니다.
 - **FolderState 기존 PASS 재사용:** 동일 소스/패키지의 엔진 47개·WPF 12개·MSI 구성 검사와 같은 공개 MSI의 Windows 11 비상승 일반 사용자 설치·repair·0.1.0→0.1.3 upgrade·제거·자료 보존. 실제 Explorer 메뉴/네 상태·초기화·Portable·기존 아이콘/외부 수정 보존 근거는 [수명주기 기록](folderstate-lifecycle-20260926.md)에 있습니다. RC1 소스부터 이번 작업 시작 main까지 관련 runtime·installer·assets·build diff가 없으므로 반복하지 않았습니다.
 - **FolderState USER_CONFIRMED:** 사용자는 여러 PC에서 사용 중임을 확인했습니다. 환경별 원시 로그가 제공된 새 시험은 아니며 자동시험 수로 합산하지 않습니다.
 - **업무 책갈피 기존 PASS 재사용:** 기존 0.2.8의 경고/오류 없는 빌드, 브라우저 관련 자동검사 34개, MSI/ZIP 구성·추출 검사 54개. runtime·installer·DB v5·설정·사용자 표시/크기/경로 계약을 변경하지 않았습니다. [BookMark 정식 전환 기록](https://github.com/prozac0401/BookMark/blob/main/docs/stable-release-20261005.md)을 참고하세요.

@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -35,7 +36,13 @@ class LocalCandidatePackageTests(unittest.TestCase):
             target.write_bytes((REPO / name).read_bytes())
         # This is explicitly an RC10 synthetic fixture, independent of the current release.
         setup = self.root / pack.TOOL_PATH / "Setup.ps1"
-        setup.write_bytes(setup.read_bytes().replace(b"$InstallerVersion = '0.2.0-rc.11'", b"$InstallerVersion = '0.2.0-rc.10'"))
+        fixture_setup, versions = re.subn(
+            rb"(?m)^\$InstallerVersion = '[^'\r\n]+'(?=\r?$)",
+            f"$InstallerVersion = '{pack.VERSION}'".encode("ascii"),
+            setup.read_bytes(),
+        )
+        self.assertEqual(versions, 1, "Expected exactly one installer version in the setup fixture")
+        setup.write_bytes(fixture_setup)
         (self.root / "artifacts").mkdir()
         self.repo_patch = patch.object(pack, "REPO", self.root)
         self.repo_patch.start()

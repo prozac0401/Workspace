@@ -13,7 +13,7 @@ Private Declare Function SLC_GetWindowThreadProcessId Lib "user32" Alias "GetWin
 Private Declare Function SLC_GetCurrentProcessId Lib "kernel32" Alias "GetCurrentProcessId" () As Long
 #End If
 
-Private Const VERSION_TEXT As String = "0.2.1"
+Private Const VERSION_TEXT As String = "0.2.2"
 Private Const UI_TAG As String = "SLC_68A45C44_2026"
 Private Const BAR_NAME As String = "SLC_68A45C44_Toolbar"
 Private Const MAX_VISIBLE As Long = 100000
@@ -49,6 +49,7 @@ Private mSettingsLoaded As Boolean
 Private mFullEmail As Boolean
 Private mIgnoreCase As Boolean
 Private mKeepFirst As Boolean
+Private mIncludePath As Boolean  ' Opt-in for the current first list only. Never persisted.
 Private mSettingsTestSection As String
 Private mTestOutputFailure As Boolean
 
@@ -69,7 +70,7 @@ Public Function SLC_RibbonReady() As Boolean
 End Function
 
 Public Function SLC_ReleaseVersion() As String
-    SLC_ReleaseVersion = "0.2.1"
+    SLC_ReleaseVersion = "0.2.2"
 End Function
 
 Public Sub SLC_GetContextMenu(ByVal control As Office.IRibbonControl, ByRef content)
@@ -220,6 +221,7 @@ Public Sub SLC_AttachUI()
     AddButton settings.Controls, "메일 전체 주소 비교 (@ 뒤 포함)", "SLC_ToggleFullEmail", "fullEmail"
     AddButton settings.Controls, "대소문자 무시", "SLC_ToggleIgnoreCase", "ignoreCase"
     AddButton settings.Controls, "비교 후 첫 목록 유지", "SLC_ToggleKeepFirst", "keepFirst"
+    AddButton settings.Controls, "이번 목록에 원본 전체 경로 표시", "SLC_ToggleIncludePath", "includePath"
     AddButton settings.Controls, "기본값으로 되돌리기", "SLC_ResetSettings", "resetSettings"
     AddButton settings.Controls, "", "", "settingsNote"
     AddButton bar.Controls, "사용 안내", "SLC_About", "about"
@@ -275,6 +277,7 @@ Public Sub SLC_DetachUI()
     Set mAppEvents = Nothing
     If mBusy Then mCancelled = True
     Set mPending = Nothing
+    mIncludePath = False
     RemoveOwnUI
     mUiAttached = False
 End Sub
@@ -322,6 +325,7 @@ End Sub
 Public Sub SLC_Clear()
     If mBusy Then Exit Sub
     Set mPending = Nothing
+    mIncludePath = False
     mLastOutcome = "첫 번째 목록을 비웠습니다. 원본 셀은 그대로입니다."
     RefreshUI
 End Sub
@@ -330,7 +334,6 @@ Public Sub SLC_Cancel()
     If Not mBusy Then Exit Sub
     mCancelled = True
     mPhase = "취소 요청됨 · 작업 종료를 기다려 주세요."
-    SetProgress mPhase
     RefreshUI
 End Sub
 
@@ -345,7 +348,6 @@ End Function
 
 Private Sub SetPhase(ByVal text As String)
     mPhase = text
-    SetProgress text
     RefreshUI
 End Sub
 
@@ -485,7 +487,10 @@ Private Sub RunSelection(ByVal replaceOnly As Boolean, ByRef completedResult As 
         Set completedResult = ShowComparison(mPending, current)
         ' Output completion or the last equality checkpoint precedes this commit.
         Application.EnableCancelKey = xlDisabled
-        If Not keepFirst Then Set mPending = Nothing
+        If Not keepFirst Then
+            Set mPending = Nothing
+            mIncludePath = False
+        End If
         operationCommitted = True
         If keepFirst Then
             mLastOutcome = "비교 완료 · 같은 첫 목록으로 이어서 비교할 수 있습니다."
@@ -542,8 +547,9 @@ End Sub
 ' Metadata preflight: never reads cell values before size/fragment warnings.
 Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
                               ByVal combining As Boolean) As Collection
-    Dim bounded As Range, vis As Range, ar As Range, part As Range
-    Dim parts As New Collection
+    Dim bounded As Range, vis As Range, ar As Range, part As Range, used As Range
+    Dim parts As New Collection, regions As New Collection
+    Dim sheetRows As Long, sheetColumns As Long, inspected As Long
     Dim scanCount As Double, visibleCount As Double, combinedCount As Double
     Dim mergeState As Variant, warned As Boolean, text As String
     Dim specialErr As Long
@@ -551,21 +557,30 @@ Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
     If sel.Areas.Count > MAX_AREAS Then
         Err.Raise ERR_LIMIT, , "따로 선택한 영역이 5,000개를 넘습니다. 선택 범위를 줄여 주세요."
     End If
-    ' Intersect, not Find: never changes the user's Find/Replace settings.
-    Set bounded = Application.Intersect(sel, sel.Worksheet.UsedRange)
-    If bounded Is Nothing Then
-        Set PrepareParts = parts
-        Exit Function
-    End If
-    scanCount = CDbl(bounded.CountLarge)
+    ' Clip whole rows/columns only. An explicit range includes its trailing blanks,
+    ' even when combined with a whole column in a Ctrl selection.
+    sheetRows = sel.Worksheet.Rows.Count
+    sheetColumns = sel.Worksheet.Columns.Count
+    For Each ar In sel.Areas
+        If ar.Rows.Count = sheetRows Or ar.Columns.Count = sheetColumns Then
+            If used Is Nothing Then Set used = sel.Worksheet.UsedRange
+            Set bounded = Application.Intersect(ar, used)
+        Else
+            Set bounded = ar
+        End If
+        If Not bounded Is Nothing Then
+            regions.Add bounded
+            scanCount = scanCount + CDbl(bounded.CountLarge)
+            If scanCount > MAX_SCAN Then Exit For
+        End If
+        inspected = inspected + 1
+        If inspected Mod CANCEL_POLL_ITEMS = 0 Then Checkpoint
+    Next ar
     If scanCount > MAX_SCAN Then
         Err.Raise ERR_LIMIT, , "숨김 여부를 확인할 셀이 2,000,000개를 넘습니다." & vbCrLf & _
             "행이나 열 전체를 선택했다면 값이 있는 부분만 다시 선택해 주세요."
     End If
-    If bounded.Areas.Count > MAX_AREAS Then
-        Err.Raise ERR_LIMIT, , "선택한 범위가 5,000개가 넘는 영역으로 나뉘어 있습니다. 선택 범위를 줄여 주세요."
-    End If
-    If scanCount >= WARN_SCAN Or bounded.Areas.Count >= WARN_AREAS Then
+    If scanCount >= WARN_SCAN Or regions.Count >= WARN_AREAS Then
         text = "선택한 셀이 많아 숨김 여부를 확인하는 데 시간이 걸릴 수 있습니다." & vbCrLf & _
             "확인할 셀: " & Format$(scanCount, "#,##0") & "개" & vbCrLf & _
             "숨긴 셀과 필터로 가려진 셀은 비교에서 뺍니다." & vbCrLf & _
@@ -577,7 +592,7 @@ Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
         warned = True
         mStarted = Timer
     End If
-    For Each ar In bounded.Areas
+    For Each ar In regions
         Checkpoint
         mergeState = ar.MergeCells
         If IsNull(mergeState) Then
@@ -627,7 +642,7 @@ Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
                    "이번에 선택한 범위: 숨기지 않은 셀 " & Format$(visibleCount, "#,##0") & "개 / " & _
                    Format$(parts.Count, "#,##0") & "개 영역" & vbCrLf & _
                    "이번 작업에서 다룰 셀: " & Format$(combinedCount, "#,##0") & "개" & vbCrLf & _
-                   "이 시험 버전에서는 Esc를 눌러도 작업이 취소되지 않을 수 있습니다." & vbCrLf & _
+                   "작업 취소 버튼 또는 작업 중인 Excel 창에서 Esc를 눌러 취소를 요청할 수 있습니다." & vbCrLf & _
                    "계속할까요? 범위를 줄이려면 [아니요]를 누르세요."
             If ask Then
                 If MsgBox(text, vbYesNo + vbExclamation + vbDefaultButton2, "명단 비교 - 선택 범위 확인") <> vbYes Then Exit Function
@@ -852,7 +867,7 @@ Private Function CellAddress(ByVal rowNum As Long, ByVal colNum As Long) As Stri
 End Function
 
 Private Function SourceLabel(ByVal rng As Range) As String
-    Dim ar As Range, s As String, n As Long
+    Dim ar As Range, s As String, n As Long, bookLabel As String
     For Each ar In rng.Areas
         n = n + 1
         If n > 6 Then Exit For
@@ -860,7 +875,9 @@ Private Function SourceLabel(ByVal rng As Range) As String
         s = s & ar.Address(False, False)
     Next ar
     If rng.Areas.Count > 6 Then s = s & " ... (총 " & CStr(rng.Areas.Count) & "개 영역)"
-    SourceLabel = rng.Worksheet.Parent.FullName & " / " & rng.Worksheet.Name & "!" & s
+    bookLabel = rng.Worksheet.Parent.Name
+    If mIncludePath Then bookLabel = rng.Worksheet.Parent.FullName
+    SourceLabel = bookLabel & " / " & rng.Worksheet.Name & "!" & s
 End Function
 
 Private Sub Checkpoint()
@@ -921,10 +938,16 @@ Private Function HeldEscapeSampleCancels(ByVal busy As Boolean, ByVal foreground
 End Function
 
 Private Sub SetProgress(ByVal text As String)
-    ' Keep Excel's status bar untouched: False setters can become literal text.
-    ' The existing product toolbar owns progress and the persistent outcome.
+    ' Only update the progress caption between phases. Leave Excel's status bar alone.
+    Dim progress As CommandBarControl
     mPhase = text
-    RefreshUI
+    If Not mUiAttached Then Exit Sub
+    On Error GoTo Unavailable
+    Set progress = Application.CommandBars(BAR_NAME).FindControl(Tag:=UI_TAG & ".progress")
+    If Not progress Is Nothing Then progress.Caption = text
+    Exit Sub
+Unavailable:
+    If Err.Number = 18 Then Err.Raise 18
 End Sub
 
 Private Function CountOf(ByVal list As CSLCList, ByVal key As String) As Long
@@ -1020,9 +1043,12 @@ Failed:
     If Len(mSettingsTestSection) > 0 Then reason = reason & " / " & CStr(Err.Number) & " / " & Err.Description
 End Function
 
-Private Sub ChangeSettings(ByVal fullEmail As Boolean, ByVal ignoreCase As Boolean, ByVal keepFirst As Boolean)
+Private Sub ChangeSettings(ByVal fullEmail As Boolean, ByVal ignoreCase As Boolean, ByVal keepFirst As Boolean, _
+                           Optional ByVal resetPath As Boolean = False)
     Dim reason As String
-    If Not ApplySettings(fullEmail, ignoreCase, keepFirst, reason) Then
+    If ApplySettings(fullEmail, ignoreCase, keepFirst, reason) Then
+        If resetPath Then SetIncludePath False
+    Else
         If Len(mSettingsTestSection) > 0 Then Err.Raise ERR_DATA, "R11 setting action", reason
         MsgBox reason, vbInformation, "비교 설정"
     End If
@@ -1043,13 +1069,23 @@ Public Sub SLC_ToggleKeepFirst()
     ChangeSettings mFullEmail, mIgnoreCase, Not mKeepFirst
 End Sub
 
+Private Sub SetIncludePath(ByVal enabled As Boolean)
+    If mBusy Or Not (mPending Is Nothing) Then Exit Sub
+    mIncludePath = enabled
+    RefreshUI
+End Sub
+
+Public Sub SLC_ToggleIncludePath()
+    SetIncludePath Not mIncludePath
+End Sub
+
 Public Sub SLC_ResetSettings()
     If mBusy Then Exit Sub
     If Not mPending Is Nothing Then
         MsgBox "기본값으로 되돌리려면 첫 목록을 비워 주세요.", vbInformation, "비교 설정"
         Exit Sub
     End If
-    ChangeSettings False, False, False
+    ChangeSettings False, False, False, True
 End Sub
 
 Public Sub SLC_ResetSettingsClick(ByVal control As Office.IRibbonControl)
@@ -1062,6 +1098,7 @@ Public Sub SLC_SettingPressed(ByVal control As Office.IRibbonControl, ByRef retu
         Case "fullEmail": returnedVal = mFullEmail
         Case "ignoreCase": returnedVal = mIgnoreCase
         Case "keepFirst": returnedVal = mKeepFirst
+        Case "includePath": returnedVal = mIncludePath
     End Select
 End Sub
 
@@ -1071,6 +1108,7 @@ Public Sub SLC_SettingClick(ByVal control As Office.IRibbonControl, ByVal presse
         Case "fullEmail": ChangeSettings pressed, mIgnoreCase, mKeepFirst
         Case "ignoreCase": ChangeSettings mFullEmail, pressed, mKeepFirst
         Case "keepFirst": ChangeSettings mFullEmail, mIgnoreCase, pressed
+        Case "includePath": SetIncludePath pressed
     End Select
 End Sub
 
@@ -1090,12 +1128,13 @@ Private Function SettingsMenuXml(ByVal prefix As String) As String
     xml = xml & SettingsCheck(prefix, "fullEmail", "메일 전체 주소 비교 (@ 뒤 포함)", rulesEnabled)
     xml = xml & SettingsCheck(prefix, "ignoreCase", "대소문자 무시", rulesEnabled)
     xml = xml & SettingsCheck(prefix, "keepFirst", "비교 후 첫 목록 유지", Not mBusy)
+    xml = xml & SettingsCheck(prefix, "includePath", "이번 목록에 원본 전체 경로 표시", rulesEnabled)
     xml = xml & "<button id=""" & prefix & "ResetSettings"" label=""기본값으로 되돌리기"" enabled=""" & _
         XmlBoolean(rulesEnabled) & """ onAction=""SLC_ResetSettingsClick""/>"
     If mPending Is Nothing Then
-        xml = xml & MenuLabel(prefix & "SettingsNote", "설정은 다음 Excel 실행에도 기억합니다.")
+        xml = xml & MenuLabel(prefix & "SettingsNote", "전체 경로 표시는 목록을 비우면 꺼집니다.")
     Else
-        xml = xml & MenuLabel(prefix & "SettingsNote", "비교 기준을 바꾸려면 첫 목록을 비워 주세요.")
+        xml = xml & MenuLabel(prefix & "SettingsNote", "비교 기준이나 경로 표시를 바꾸려면 첫 목록을 비워 주세요.")
     End If
     SettingsMenuXml = xml & "</menu>"
 End Function
@@ -1115,15 +1154,18 @@ Private Sub RefreshSettingsControls(ByVal control As CommandBarControl)
                 button.Enabled = Not mBusy And (mPending Is Nothing)
             Case UI_TAG & ".keepFirst"
                 checked = mKeepFirst
+            Case UI_TAG & ".includePath"
+                checked = mIncludePath
+                button.Enabled = Not mBusy And (mPending Is Nothing)
             Case UI_TAG & ".resetSettings"
                 button.Enabled = Not mBusy And (mPending Is Nothing)
             Case UI_TAG & ".settingsNote"
                 button.Visible = True
                 button.Enabled = False
                 If mPending Is Nothing Then
-                    button.Caption = "설정은 다음 Excel 실행에도 기억합니다."
+                    button.Caption = "전체 경로 표시는 목록을 비우면 꺼집니다."
                 Else
-                    button.Caption = "비교 기준을 바꾸려면 첫 목록을 비워 주세요."
+                    button.Caption = "비교 기준이나 경로 표시를 바꾸려면 첫 목록을 비워 주세요."
                 End If
         End Select
         If checked Then button.State = msoButtonDown Else button.State = msoButtonUp
@@ -1147,10 +1189,13 @@ Private Function EqualityMessage(ByVal a As CSLCList, ByVal b As CSLCList) As St
     If a.ErrorCount + b.ErrorCount > 0 Then
         EqualityMessage = "오류 셀을 뺀 나머지 값과 개수가 같습니다." & vbCrLf & _
             "제외한 오류: 첫 목록 " & CStr(a.ErrorCount) & "개 / 두 번째 목록 " & CStr(b.ErrorCount) & "개"
+        If a.ErrorCount > 0 Then EqualityMessage = EqualityMessage & vbCrLf & "첫 목록 오류 위치: " & SLC_ErrorLocations(a)
+        If b.ErrorCount > 0 Then EqualityMessage = EqualityMessage & vbCrLf & "둘째 목록 오류 위치: " & SLC_ErrorLocations(b)
     Else
         EqualityMessage = "선택한 비교 기준으로 두 목록의 값과 개수가 같습니다."
     End If
-    EqualityMessage = EqualityMessage & vbCrLf & "결과 파일은 만들지 않았습니다."
+    EqualityMessage = EqualityMessage & vbCrLf & "비교한 항목: 각 " & Format$(a.Total, "#,##0") & "개" & _
+        vbCrLf & SLC_RulesText(a.CompareFullEmail, a.IgnoreCase) & vbCrLf & "결과 파일은 만들지 않았습니다."
 End Function
 
 Public Sub SLC_About()
@@ -1161,9 +1206,9 @@ Public Sub SLC_About()
         "3. 두 번째 목록을 선택하고 [두 번째 목록 담아 비교]를 누르세요." & vbCrLf & vbCrLf & _
         "선택한 셀 전체가 목록 하나입니다. 순서와 방향은 무시하고 값별 개수를 비교합니다." & vbCrLf & _
         "[비교 설정]에서 메일 전체 주소·대소문자 무시·첫 목록 유지를 선택하세요." & vbCrLf & _
-        "기본값은 @ 앞부분 비교, 대소문자 구분, 비교 후 첫 목록 비우기입니다." & vbCrLf & _
+        "기본값은 단일 메일 주소의 @ 앞부분 비교, 대소문자 구분, 비교 후 첫 목록 비우기입니다." & vbCrLf & _
         "같으면 결과 파일을 만들지 않습니다. 차이가 있으면 결과를 직접 저장하세요." & vbCrLf & _
-        "설정은 자동으로 기억합니다. [기본값으로 되돌리기]로 초기화할 수 있습니다." & vbCrLf & _
+        "세 설정은 자동으로 기억합니다. 전체 경로 표시는 첫 목록을 비우면 꺼집니다." & vbCrLf & _
         "담은 뒤 원본을 고쳐도 이미 담긴 값은 바뀌지 않습니다. Excel 종료 시 사라집니다." & vbCrLf & _
         "[작업 취소] 또는 Esc로 취소를 요청한 뒤 완료 안내를 확인하세요." & vbCrLf & _
         "100,000셀은 입력 한도이며 완료 보장량이 아닙니다. 행 번호로 임의 분할하지 마세요.", _
@@ -1220,6 +1265,24 @@ Public Function SLC_TestAll() As String
     cancelChecks = SLC_CancellationDecisionTests()
     Set wb = Application.Workbooks.Add(xlWBATWorksheet)
     Set ws = wb.Worksheets(1)
+    ' An unrelated edit must not change the blank count of an explicit selection.
+    ws.Range("A1").Value2 = "only"
+    Set b = TestSnapshot(ws.Range("A1:A10"))
+    AssertR11 b.Total = 1 And b.BlankCount = 9 And b.VisibleCellCount = 10, "Explicit trailing blanks"
+    Set b = TestSnapshot(ws.Range("D2:D5"))
+    AssertR11 b.Total = 0 And b.BlankCount = 4, "Outside used range"
+    Set b = TestSnapshot(Application.Union(ws.Columns("A"), ws.Range("D2:D5")))
+    AssertR11 b.Total = 1 And b.BlankCount = 4, "Mixed whole-column and bounded selection"
+    If Not TestRejects(ws.Range("A1:A100001"), ERR_LIMIT) Then Err.Raise ERR_DATA, , "Trailing blanks escaped visible cap"
+    ws.Range("B10").Value2 = "outside"
+    Set b = TestSnapshot(ws.Range("A1:A10"))
+    AssertR11 b.Total = 1 And b.BlankCount = 9, "Unrelated edit changed collection"
+    ws.Rows(5).Hidden = True
+    Set b = TestSnapshot(ws.Range("A1:A10"))
+    AssertR11 b.Total = 1 And b.BlankCount = 8, "Hidden blank excluded"
+    ws.Rows(5).Hidden = False
+    ws.Range("A1,B10").ClearContents
+    n = n + 6
     ws.Range("B2:E2").NumberFormat = "@"
     ws.Range("B2").Value2 = "USER@A.COM"
     ws.Range("C2").Value2 = "123.0"
@@ -1346,12 +1409,12 @@ End Function
 Public Function SLC_StatusPreservationTests() As String
     ' Synthetic bounded regression: standard status, external text, literal FALSE.
     Dim wb As Workbook, ws As Worksheet, output As Workbook, saved As CSLCList
-    Dim oldBusy As Boolean, oldCancelled As Boolean, oldKeep As Boolean
+    Dim oldBusy As Boolean, oldCancelled As Boolean, oldKeep As Boolean, savedPath As Boolean
     Dim oldPhase As String, oldOutcome As String, oldStatus As Variant
     Dim oldCancel As Long, value As Variant, expected As Variant, i As Long
     Dim failureNumber As Long, failureText As String
     If mBusy Then Err.Raise ERR_DATA, , "An active comparison prevents testing"
-    Set saved = mPending: oldKeep = mKeepFirst: oldCancel = Application.EnableCancelKey
+    Set saved = mPending: oldKeep = mKeepFirst: savedPath = mIncludePath: oldCancel = Application.EnableCancelKey
     oldStatus = Application.StatusBar: oldPhase = mPhase: oldOutcome = mLastOutcome
     oldBusy = mBusy: oldCancelled = mCancelled
     On Error GoTo Failed
@@ -1384,7 +1447,7 @@ Public Function SLC_StatusPreservationTests() As String
         mBusy = False: mCancelled = False
     Next i
     wb.Close SaveChanges:=False: Set wb = Nothing
-    Set mPending = saved: mKeepFirst = oldKeep
+    Set mPending = saved: mKeepFirst = oldKeep: mIncludePath = savedPath
     mBusy = oldBusy: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     Application.EnableCancelKey = oldCancel
     RefreshUI
@@ -1394,7 +1457,7 @@ Failed:
     failureNumber = Err.Number: failureText = Err.Description
     On Error Resume Next
     If Not wb Is Nothing Then wb.Close SaveChanges:=False
-    Set mPending = saved: mKeepFirst = oldKeep
+    Set mPending = saved: mKeepFirst = oldKeep: mIncludePath = savedPath
     mBusy = oldBusy: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     Application.EnableCancelKey = oldCancel
     RefreshUI
@@ -1406,13 +1469,13 @@ Public Function SLC_UsabilityTests() As String
     ' Fast essential R11 checks: synthetic documents; a unique, removed settings key.
     Dim source As Workbook, result As Workbook, preview As Workbook, firstResult As Workbook
     Dim oldBook As Workbook, ws As Worksheet, oldPending As CSLCList, captured As CSLCList
-    Dim oldCancel As XlEnableCancelKey, oldEvents As Boolean, oldStatus As Variant
+    Dim oldCancel As XlEnableCancelKey, oldEvents As Boolean
     Dim oldOutcome As String, oldPhase As String, oldCancelled As Boolean
     Dim savedFull As Boolean, savedIgnore As Boolean, savedKeep As Boolean, savedLoaded As Boolean
     Dim reportResult As String, n As Long, errNo As Long, errText As String, reason As String
     Dim i As Long, books As Long, full As Boolean, ignore As Boolean, scope As String
     Dim popup As CommandBarPopup, menuDocument As Object, kind As Variant, testStage As String
-    Dim savedTestTrace As Variant
+    Dim savedTestTrace As Variant, savedPath As Boolean, msg As String, labelCell As Range
     If mBusy Then SLC_UsabilityTests = "FAIL: an active comparison prevents testing": Exit Function
     If Len(mSettingsTestSection) > 0 Then SLC_UsabilityTests = "FAIL: settings test already active": Exit Function
     On Error GoTo InitialStateFailed
@@ -1422,9 +1485,9 @@ Public Function SLC_UsabilityTests() As String
     Set oldPending = mPending
     oldCancel = Application.EnableCancelKey
     oldEvents = Application.EnableEvents
-    oldStatus = Application.StatusBar
     oldOutcome = mLastOutcome: oldPhase = mPhase: oldCancelled = mCancelled
     savedFull = mFullEmail: savedIgnore = mIgnoreCase: savedKeep = mKeepFirst: savedLoaded = mSettingsLoaded
+    savedPath = mIncludePath
     On Error GoTo Failed
     testStage = "isolated settings defaults"
     TraceR11 testStage
@@ -1433,6 +1496,7 @@ Public Function SLC_UsabilityTests() As String
     mSettingsTestSection = scope
     mSettingsLoaded = False
     Set mPending = Nothing
+    mIncludePath = False
     LoadSettings
     Call AssertR11(Not mFullEmail And Not mIgnoreCase And Not mKeepFirst, "Initial defaults")
     n = n + 1
@@ -1463,8 +1527,13 @@ Public Function SLC_UsabilityTests() As String
     TraceR11 "validate context menu XML"
     For Each kind In Array("Cell", "Row", "Column", "Table", "CellLayout", "RowLayout", "ColumnLayout", "TableLayout")
         Call AssertR11(menuDocument.LoadXML(SLC_MenuXml(CStr(kind))), "Generated context XML parses")
-        Call AssertR11(menuDocument.selectNodes("//slc:checkBox").Length = 3, "Every context has three shared settings: " & CStr(kind))
+        Call AssertR11(menuDocument.selectNodes("//slc:checkBox").Length = 4, "All settings including source path: " & CStr(kind))
     Next kind
+    Set labelCell = ThisWorkbook.Worksheets(1).Range("A1")
+    AssertR11 SourceLabel(labelCell) = ThisWorkbook.Name & " / " & labelCell.Worksheet.Name & "!A1", "Filename only by default"
+    SLC_ToggleIncludePath
+    AssertR11 SourceLabel(labelCell) = ThisWorkbook.FullName & " / " & labelCell.Worksheet.Name & "!A1", "Optional source path"
+    AssertR11 GetSetting(SETTINGS_APP, scope, SETTINGS_KEY, "") = "1|0|0|0", "Path option is not persisted"
     n = n + 1
     mStarted = Timer: mCancelled = False
     testStage = "report output and rollback"
@@ -1486,6 +1555,10 @@ Public Function SLC_UsabilityTests() As String
         ws.Activate: ws.Range("A1").Select
         RunSelection True, result, True
         Call AssertR11(mPending.CompareFullEmail = full And mPending.IgnoreCase = ignore, "Snapshot carries rules")
+        If i = 0 Then
+            SLC_ToggleIncludePath
+            AssertR11 mIncludePath, "Path setting frozen with snapshot"
+        End If
         books = Application.Workbooks.Count
         ws.Range("B1").Select
         RunSelection False, result, True
@@ -1499,6 +1572,7 @@ Public Function SLC_UsabilityTests() As String
             Call AssertR11(Application.Workbooks.Count = books, "No workbook on equality")
         End If
         Call AssertR11(mPending Is Nothing, "Default success clears first list")
+        AssertR11 Not mIncludePath, "Clearing list resets path"
         n = n + 1
     Next i
     testStage = "invalid stored settings"
@@ -1526,7 +1600,11 @@ Public Function SLC_UsabilityTests() As String
     RunSelection False, result, True
     Call AssertR11(result Is Nothing And mPending Is Nothing, "Same duplicates and excluded error: no output, clear")
     Call AssertR11(Application.Workbooks.Count = books And source.Saved, "Equal comparison preserves source and documents")
-    Call AssertR11(InStr(EqualityMessage(captured, TestSnapshot(ws.Range("B1:B3"))), "첫 목록 1개") > 0, "Error exclusion notice")
+    ws.Range("B3").Value2 = CVErr(xlErrRef)
+    msg = EqualityMessage(captured, TestSnapshot(ws.Range("B1:B3")))
+    AssertR11 InStr(msg, "첫 목록 1개") > 0 And InStr(msg, "각 2개") > 0, "Comparison and exclusion counts"
+    AssertR11 InStr(msg, "A3 (#N/A)") > 0 And InStr(msg, "B3 (#REF!)") > 0, "Error locations for both lists"
+    AssertR11 InStr(msg, SLC_RulesText(False, False)) > 0, "Equality specifies actual rules"
     n = n + 1
     testStage = "different counts and default clearing"
     TraceR11 testStage
@@ -1542,6 +1620,7 @@ Public Function SLC_UsabilityTests() As String
     testStage = "settings locking and snapshot reuse"
     TraceR11 testStage
     Call AssertR11(ApplySettings(False, False, True, reason), "Enable reuse")
+    SLC_ToggleIncludePath
     source.Activate: ws.Range("A1:A2").Select
     RunSelection True, result, True
     Set captured = mPending
@@ -1560,6 +1639,7 @@ Public Function SLC_UsabilityTests() As String
     RunSelection False, result, True
     Call AssertR11(result Is Nothing, "Stored snapshot still matches")
     Call AssertR11(mPending Is captured, "Reuse preserves snapshot identity")
+    AssertR11 mIncludePath, "Path preserved for reuse"
     PreviewSnapshot preview, True
     Call AssertR11(preview.Worksheets.Count = 2, "Explicit preview remains available")
     preview.Close SaveChanges:=False: Set preview = Nothing
@@ -1605,6 +1685,7 @@ Public Function SLC_UsabilityTests() As String
     SLC_Clear
     SLC_ResetSettings
     Call AssertR11(mPending Is Nothing, "Explicit clear")
+    AssertR11 Not mIncludePath, "Explicit clear resets path"
     Call AssertR11(GetSetting(SETTINGS_APP, scope, SETTINGS_KEY, "") = "1|0|0|0", "Reset saves defaults")
     Call AssertR11(ws.Range("A1").Value2 = "source changed after capture", "Clear preserves source")
     n = n + 1
@@ -1613,6 +1694,7 @@ Public Function SLC_UsabilityTests() As String
     DeleteSetting SETTINGS_APP, scope
     mSettingsTestSection = ""
     Set mPending = oldPending
+    mIncludePath = savedPath
     mSettingsLoaded = savedLoaded: mFullEmail = savedFull: mIgnoreCase = savedIgnore: mKeepFirst = savedKeep
     mBusy = False: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     Application.EnableEvents = oldEvents
@@ -1640,6 +1722,7 @@ Failed:
     End If
     mSettingsTestSection = ""
     Set mPending = oldPending
+    mIncludePath = savedPath
     mSettingsLoaded = savedLoaded: mFullEmail = savedFull: mIgnoreCase = savedIgnore: mKeepFirst = savedKeep
     mBusy = False: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     TraceR11 "cleanup application state: " & testStage & " / " & CStr(errNo) & " / " & errText
@@ -1657,6 +1740,61 @@ InitialStateFailed:
     SLC_UsabilityTests = "FAIL: initial application state / " & CStr(Err.Number) & " / " & Err.Description
     On Error Resume Next
     ThisWorkbook.Worksheets(1).Range("A1").Formula = savedTestTrace
+End Function
+
+' Optional synthetic benchmark for the isolated runner. It never uses Selection
+' or writes preferences. TestSnapshot keeps the limits but omits warning dialogs.
+Public Function SLC_ReportBenchmark(ByVal itemCount As Long) As String
+    Dim source As Workbook, output As Workbook, previous As Workbook, ws As Worksheet
+    Dim a As CSLCList, b As CSLCList, values() As Variant, i As Long, suffix As String
+    Dim oldEvents As Boolean, oldCancel As Long, oldPhase As String, oldCancelled As Boolean
+    Dim startTime As Double, elapsed As Double, answer As String
+    If mBusy Or Not (mPending Is Nothing) Then Exit Function
+    If itemCount < 1 Or itemCount > MAX_VISIBLE Then Exit Function
+    Set previous = Application.ActiveWorkbook
+    oldEvents = Application.EnableEvents: oldCancel = Application.EnableCancelKey
+    oldPhase = mPhase: oldCancelled = mCancelled
+    On Error GoTo Failed
+    mBusy = True: mCancelled = False
+    Application.EnableEvents = False
+    Set source = Application.Workbooks.Add(xlWBATWorksheet)
+    Set ws = source.Worksheets(1)
+    ReDim values(1 To itemCount, 1 To 2)
+    For i = 1 To itemCount
+        suffix = Format$(i, "000000")
+        values(i, 1) = String$(42, "x") & suffix
+        values(i, 2) = String$(42, "y") & suffix
+    Next i
+    ws.Range("A1").Resize(itemCount, 2).NumberFormat = "@"
+    ws.Range("A1").Resize(itemCount, 2).Value2 = values
+    source.Saved = True
+    Set a = TestSnapshot(ws.Range("A1").Resize(itemCount, 1))
+    startTime = Timer
+    Set b = TestSnapshot(ws.Range("B1").Resize(itemCount, 1))
+    Set output = ShowComparison(a, b)
+    elapsed = Timer - startTime
+    If elapsed < 0 Then elapsed = elapsed + 86400#
+    AssertR11 source.Saved And a.Total = itemCount And b.Total = itemCount, "Benchmark inputs"
+    With output.Worksheets(1)
+        AssertR11 .AutoFilter.Range.Rows.Count = 2 * itemCount + 1, "Difference row count"
+        AssertR11 .Cells(9, 3).Value2 = values(1, 1), "First value"
+        AssertR11 .Cells(8 + 2 * itemCount, 5).Value2 = values(itemCount, 2), "Last value"
+        AssertR11 Not .UsedRange.HasFormula, "No formulas"
+    End With
+    answer = "PASS: rows=" & CStr(2 * itemCount) & ", compareSeconds=" & Trim$(Str$(elapsed))
+CleanUp:
+    On Error Resume Next
+    If Not output Is Nothing Then output.Close SaveChanges:=False
+    If Not source Is Nothing Then source.Close SaveChanges:=False
+    If Not previous Is Nothing Then previous.Activate
+    Application.EnableEvents = oldEvents: Application.EnableCancelKey = oldCancel
+    mBusy = False: mCancelled = oldCancelled: mPhase = oldPhase
+    RefreshUI
+    SLC_ReportBenchmark = answer
+    Exit Function
+Failed:
+    answer = "FAIL: " & CStr(Err.Number) & " / " & Err.Description
+    Resume CleanUp
 End Function
 
 Private Sub TraceR11(ByVal stage As String)

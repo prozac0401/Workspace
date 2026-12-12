@@ -13,7 +13,7 @@
 | 하고 싶은 일 | 최신 안내 | 공개 파일 |
 |---|---|---|
 | 폴더에 진행 상태 표시하기 | [FolderState 0.1.3](docs/tools/folderstate/index.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/folderstate-v0.1.3) |
-| 두 명단의 차이와 중복 개수 찾기 | [Excel 명단 비교 0.2.1](docs/tools/excel-list-compare/index.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/excel-smart-list-compare-v0.2.1) |
+| 두 명단의 차이와 중복 개수 찾기 | [Excel 명단 비교 0.2.2](docs/tools/excel-list-compare/index.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/excel-smart-list-compare-v0.2.2) |
 | Excel에서 보이는 칸만 새 파일로 만들기 | [선택범위 내보내기 0.1.0-rc.11 시험용](docs/tools/excel-selection-export/index.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/Workspace/releases/tag/excel-selection-export-v0.1.0-rc.11) |
 | 폴더 속 파일을 목록으로 보고 필요한 파일 모으기 | [File List to Excel 1.2.0](docs/tools/file-list-to-excel/index.md) | [설치 파일과 배포 안내](https://github.com/prozac0401/File-List-To-Excel/releases/tag/v1.2.0) |
 | 숨긴 행을 건너뛰어 한 열에 값 넣기 | [보이는 칸 붙여넣기](docs/tools/visible-cells-paste/index.md) | [배포 목록에서 도구 이름으로 찾기](https://github.com/prozac0401/Workspace/releases) |

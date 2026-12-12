@@ -13,7 +13,7 @@ Private Declare Function SLC_GetWindowThreadProcessId Lib "user32" Alias "GetWin
 Private Declare Function SLC_GetCurrentProcessId Lib "kernel32" Alias "GetCurrentProcessId" () As Long
 #End If
 
-Private Const VERSION_TEXT As String = "0.2.1"
+Private Const VERSION_TEXT As String = "0.2.2"
 Private Const UI_TAG As String = "SLC_68A45C44_2026"
 Private Const BAR_NAME As String = "SLC_68A45C44_Toolbar"
 Private Const MAX_VISIBLE As Long = 100000
@@ -49,6 +49,7 @@ Private mSettingsLoaded As Boolean
 Private mFullEmail As Boolean
 Private mIgnoreCase As Boolean
 Private mKeepFirst As Boolean
+Private mIncludePath As Boolean  ' Opt-in for the current first list only. Never persisted.
 Private mSettingsTestSection As String
 Private mTestOutputFailure As Boolean
 
@@ -69,7 +70,7 @@ Public Function SLC_RibbonReady() As Boolean
 End Function
 
 Public Function SLC_ReleaseVersion() As String
-    SLC_ReleaseVersion = "0.2.1"
+    SLC_ReleaseVersion = "0.2.2"
 End Function
 
 Public Sub SLC_GetContextMenu(ByVal control As Office.IRibbonControl, ByRef content)
@@ -220,6 +221,7 @@ Public Sub SLC_AttachUI()
     AddButton settings.Controls, SLC_U("BA54 C77C 0020 C804 CCB4 0020 C8FC C18C 0020 BE44 AD50 0020 0028 0040 0020 B4A4 0020 D3EC D568 0029"), "SLC_ToggleFullEmail", "fullEmail"
     AddButton settings.Controls, SLC_U("B300 C18C BB38 C790 0020 BB34 C2DC"), "SLC_ToggleIgnoreCase", "ignoreCase"
     AddButton settings.Controls, SLC_U("BE44 AD50 0020 D6C4 0020 CCAB 0020 BAA9 B85D 0020 C720 C9C0"), "SLC_ToggleKeepFirst", "keepFirst"
+    AddButton settings.Controls, SLC_U("C774 BC88 0020 BAA9 B85D C5D0 0020 C6D0 BCF8 0020 C804 CCB4 0020 ACBD B85C 0020 D45C C2DC"), "SLC_ToggleIncludePath", "includePath"
     AddButton settings.Controls, SLC_U("AE30 BCF8 AC12 C73C B85C 0020 B418 B3CC B9AC AE30"), "SLC_ResetSettings", "resetSettings"
     AddButton settings.Controls, "", "", "settingsNote"
     AddButton bar.Controls, SLC_U("C0AC C6A9 0020 C548 B0B4"), "SLC_About", "about"
@@ -275,6 +277,7 @@ Public Sub SLC_DetachUI()
     Set mAppEvents = Nothing
     If mBusy Then mCancelled = True
     Set mPending = Nothing
+    mIncludePath = False
     RemoveOwnUI
     mUiAttached = False
 End Sub
@@ -322,6 +325,7 @@ End Sub
 Public Sub SLC_Clear()
     If mBusy Then Exit Sub
     Set mPending = Nothing
+    mIncludePath = False
     mLastOutcome = SLC_U("CCAB 0020 BC88 C9F8 0020 BAA9 B85D C744 0020 BE44 C6E0 C2B5 B2C8 B2E4 002E 0020 C6D0 BCF8 0020 C140 C740 0020 ADF8 B300 B85C C785 B2C8 B2E4 002E")
     RefreshUI
 End Sub
@@ -330,7 +334,6 @@ Public Sub SLC_Cancel()
     If Not mBusy Then Exit Sub
     mCancelled = True
     mPhase = SLC_U("CDE8 C18C 0020 C694 CCAD B428 0020 00B7 0020 C791 C5C5 0020 C885 B8CC B97C 0020 AE30 B2E4 B824 0020 C8FC C138 C694 002E")
-    SetProgress mPhase
     RefreshUI
 End Sub
 
@@ -345,7 +348,6 @@ End Function
 
 Private Sub SetPhase(ByVal text As String)
     mPhase = text
-    SetProgress text
     RefreshUI
 End Sub
 
@@ -485,7 +487,10 @@ Private Sub RunSelection(ByVal replaceOnly As Boolean, ByRef completedResult As 
         Set completedResult = ShowComparison(mPending, current)
         ' Output completion or the last equality checkpoint precedes this commit.
         Application.EnableCancelKey = xlDisabled
-        If Not keepFirst Then Set mPending = Nothing
+        If Not keepFirst Then
+            Set mPending = Nothing
+            mIncludePath = False
+        End If
         operationCommitted = True
         If keepFirst Then
             mLastOutcome = SLC_U("BE44 AD50 0020 C644 B8CC 0020 00B7 0020 AC19 C740 0020 CCAB 0020 BAA9 B85D C73C B85C 0020 C774 C5B4 C11C 0020 BE44 AD50 D560 0020 C218 0020 C788 C2B5 B2C8 B2E4 002E")
@@ -542,8 +547,9 @@ End Sub
 ' Metadata preflight: never reads cell values before size/fragment warnings.
 Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
                               ByVal combining As Boolean) As Collection
-    Dim bounded As Range, vis As Range, ar As Range, part As Range
-    Dim parts As New Collection
+    Dim bounded As Range, vis As Range, ar As Range, part As Range, used As Range
+    Dim parts As New Collection, regions As New Collection
+    Dim sheetRows As Long, sheetColumns As Long, inspected As Long
     Dim scanCount As Double, visibleCount As Double, combinedCount As Double
     Dim mergeState As Variant, warned As Boolean, text As String
     Dim specialErr As Long
@@ -551,21 +557,30 @@ Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
     If sel.Areas.Count > MAX_AREAS Then
         Err.Raise ERR_LIMIT, , SLC_U("B530 B85C 0020 C120 D0DD D55C 0020 C601 C5ED C774 0020 0035 002C 0030 0030 0030 AC1C B97C 0020 B118 C2B5 B2C8 B2E4 002E 0020 C120 D0DD 0020 BC94 C704 B97C 0020 C904 C5EC 0020 C8FC C138 C694 002E")
     End If
-    ' Intersect, not Find: never changes the user's Find/Replace settings.
-    Set bounded = Application.Intersect(sel, sel.Worksheet.UsedRange)
-    If bounded Is Nothing Then
-        Set PrepareParts = parts
-        Exit Function
-    End If
-    scanCount = CDbl(bounded.CountLarge)
+    ' Clip whole rows/columns only. An explicit range includes its trailing blanks,
+    ' even when combined with a whole column in a Ctrl selection.
+    sheetRows = sel.Worksheet.Rows.Count
+    sheetColumns = sel.Worksheet.Columns.Count
+    For Each ar In sel.Areas
+        If ar.Rows.Count = sheetRows Or ar.Columns.Count = sheetColumns Then
+            If used Is Nothing Then Set used = sel.Worksheet.UsedRange
+            Set bounded = Application.Intersect(ar, used)
+        Else
+            Set bounded = ar
+        End If
+        If Not bounded Is Nothing Then
+            regions.Add bounded
+            scanCount = scanCount + CDbl(bounded.CountLarge)
+            If scanCount > MAX_SCAN Then Exit For
+        End If
+        inspected = inspected + 1
+        If inspected Mod CANCEL_POLL_ITEMS = 0 Then Checkpoint
+    Next ar
     If scanCount > MAX_SCAN Then
         Err.Raise ERR_LIMIT, , SLC_U("C228 AE40 0020 C5EC BD80 B97C 0020 D655 C778 D560 0020 C140 C774 0020 0032 002C 0030 0030 0030 002C 0030 0030 0030 AC1C B97C 0020 B118 C2B5 B2C8 B2E4 002E") & vbCrLf & _
             SLC_U("D589 C774 B098 0020 C5F4 0020 C804 CCB4 B97C 0020 C120 D0DD D588 B2E4 BA74 0020 AC12 C774 0020 C788 B294 0020 BD80 BD84 B9CC 0020 B2E4 C2DC 0020 C120 D0DD D574 0020 C8FC C138 C694 002E")
     End If
-    If bounded.Areas.Count > MAX_AREAS Then
-        Err.Raise ERR_LIMIT, , SLC_U("C120 D0DD D55C 0020 BC94 C704 AC00 0020 0035 002C 0030 0030 0030 AC1C AC00 0020 B118 B294 0020 C601 C5ED C73C B85C 0020 B098 B258 C5B4 0020 C788 C2B5 B2C8 B2E4 002E 0020 C120 D0DD 0020 BC94 C704 B97C 0020 C904 C5EC 0020 C8FC C138 C694 002E")
-    End If
-    If scanCount >= WARN_SCAN Or bounded.Areas.Count >= WARN_AREAS Then
+    If scanCount >= WARN_SCAN Or regions.Count >= WARN_AREAS Then
         text = SLC_U("C120 D0DD D55C 0020 C140 C774 0020 B9CE C544 0020 C228 AE40 0020 C5EC BD80 B97C 0020 D655 C778 D558 B294 0020 B370 0020 C2DC AC04 C774 0020 AC78 B9B4 0020 C218 0020 C788 C2B5 B2C8 B2E4 002E") & vbCrLf & _
             SLC_U("D655 C778 D560 0020 C140 003A 0020") & Format$(scanCount, "#,##0") & SLC_U("AC1C") & vbCrLf & _
             SLC_U("C228 AE34 0020 C140 ACFC 0020 D544 D130 B85C 0020 AC00 B824 C9C4 0020 C140 C740 0020 BE44 AD50 C5D0 C11C 0020 BE8D B2C8 B2E4 002E") & vbCrLf & _
@@ -577,7 +592,7 @@ Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
         warned = True
         mStarted = Timer
     End If
-    For Each ar In bounded.Areas
+    For Each ar In regions
         Checkpoint
         mergeState = ar.MergeCells
         If IsNull(mergeState) Then
@@ -627,7 +642,7 @@ Private Function PrepareParts(ByVal sel As Range, ByVal ask As Boolean, _
                    SLC_U("C774 BC88 C5D0 0020 C120 D0DD D55C 0020 BC94 C704 003A 0020 C228 AE30 C9C0 0020 C54A C740 0020 C140 0020") & Format$(visibleCount, "#,##0") & SLC_U("AC1C 0020 002F 0020") & _
                    Format$(parts.Count, "#,##0") & SLC_U("AC1C 0020 C601 C5ED") & vbCrLf & _
                    SLC_U("C774 BC88 0020 C791 C5C5 C5D0 C11C 0020 B2E4 B8F0 0020 C140 003A 0020") & Format$(combinedCount, "#,##0") & SLC_U("AC1C") & vbCrLf & _
-                   SLC_U("C774 0020 C2DC D5D8 0020 BC84 C804 C5D0 C11C B294 0020 0045 0073 0063 B97C 0020 B20C B7EC B3C4 0020 C791 C5C5 C774 0020 CDE8 C18C B418 C9C0 0020 C54A C744 0020 C218 0020 C788 C2B5 B2C8 B2E4 002E") & vbCrLf & _
+                   SLC_U("C791 C5C5 0020 CDE8 C18C 0020 BC84 D2BC 0020 B610 B294 0020 C791 C5C5 0020 C911 C778 0020 0045 0078 0063 0065 006C 0020 CC3D C5D0 C11C 0020 0045 0073 0063 B97C 0020 B20C B7EC 0020 CDE8 C18C B97C 0020 C694 CCAD D560 0020 C218 0020 C788 C2B5 B2C8 B2E4 002E") & vbCrLf & _
                    SLC_U("ACC4 C18D D560 AE4C C694 003F 0020 BC94 C704 B97C 0020 C904 C774 B824 BA74 0020 005B C544 B2C8 C694 005D B97C 0020 B204 B974 C138 C694 002E")
             If ask Then
                 If MsgBox(text, vbYesNo + vbExclamation + vbDefaultButton2, SLC_U("BA85 B2E8 0020 BE44 AD50 0020 002D 0020 C120 D0DD 0020 BC94 C704 0020 D655 C778")) <> vbYes Then Exit Function
@@ -852,7 +867,7 @@ Private Function CellAddress(ByVal rowNum As Long, ByVal colNum As Long) As Stri
 End Function
 
 Private Function SourceLabel(ByVal rng As Range) As String
-    Dim ar As Range, s As String, n As Long
+    Dim ar As Range, s As String, n As Long, bookLabel As String
     For Each ar In rng.Areas
         n = n + 1
         If n > 6 Then Exit For
@@ -860,7 +875,9 @@ Private Function SourceLabel(ByVal rng As Range) As String
         s = s & ar.Address(False, False)
     Next ar
     If rng.Areas.Count > 6 Then s = s & SLC_U("0020 002E 002E 002E 0020 0028 CD1D 0020") & CStr(rng.Areas.Count) & SLC_U("AC1C 0020 C601 C5ED 0029")
-    SourceLabel = rng.Worksheet.Parent.FullName & " / " & rng.Worksheet.Name & "!" & s
+    bookLabel = rng.Worksheet.Parent.Name
+    If mIncludePath Then bookLabel = rng.Worksheet.Parent.FullName
+    SourceLabel = bookLabel & " / " & rng.Worksheet.Name & "!" & s
 End Function
 
 Private Sub Checkpoint()
@@ -921,10 +938,16 @@ Private Function HeldEscapeSampleCancels(ByVal busy As Boolean, ByVal foreground
 End Function
 
 Private Sub SetProgress(ByVal text As String)
-    ' Keep Excel's status bar untouched: False setters can become literal text.
-    ' The existing product toolbar owns progress and the persistent outcome.
+    ' Only update the progress caption between phases. Leave Excel's status bar alone.
+    Dim progress As CommandBarControl
     mPhase = text
-    RefreshUI
+    If Not mUiAttached Then Exit Sub
+    On Error GoTo Unavailable
+    Set progress = Application.CommandBars(BAR_NAME).FindControl(Tag:=UI_TAG & ".progress")
+    If Not progress Is Nothing Then progress.Caption = text
+    Exit Sub
+Unavailable:
+    If Err.Number = 18 Then Err.Raise 18
 End Sub
 
 Private Function CountOf(ByVal list As CSLCList, ByVal key As String) As Long
@@ -1020,9 +1043,12 @@ Failed:
     If Len(mSettingsTestSection) > 0 Then reason = reason & " / " & CStr(Err.Number) & " / " & Err.Description
 End Function
 
-Private Sub ChangeSettings(ByVal fullEmail As Boolean, ByVal ignoreCase As Boolean, ByVal keepFirst As Boolean)
+Private Sub ChangeSettings(ByVal fullEmail As Boolean, ByVal ignoreCase As Boolean, ByVal keepFirst As Boolean, _
+                           Optional ByVal resetPath As Boolean = False)
     Dim reason As String
-    If Not ApplySettings(fullEmail, ignoreCase, keepFirst, reason) Then
+    If ApplySettings(fullEmail, ignoreCase, keepFirst, reason) Then
+        If resetPath Then SetIncludePath False
+    Else
         If Len(mSettingsTestSection) > 0 Then Err.Raise ERR_DATA, "R11 setting action", reason
         MsgBox reason, vbInformation, SLC_U("BE44 AD50 0020 C124 C815")
     End If
@@ -1043,13 +1069,23 @@ Public Sub SLC_ToggleKeepFirst()
     ChangeSettings mFullEmail, mIgnoreCase, Not mKeepFirst
 End Sub
 
+Private Sub SetIncludePath(ByVal enabled As Boolean)
+    If mBusy Or Not (mPending Is Nothing) Then Exit Sub
+    mIncludePath = enabled
+    RefreshUI
+End Sub
+
+Public Sub SLC_ToggleIncludePath()
+    SetIncludePath Not mIncludePath
+End Sub
+
 Public Sub SLC_ResetSettings()
     If mBusy Then Exit Sub
     If Not mPending Is Nothing Then
         MsgBox SLC_U("AE30 BCF8 AC12 C73C B85C 0020 B418 B3CC B9AC B824 BA74 0020 CCAB 0020 BAA9 B85D C744 0020 BE44 C6CC 0020 C8FC C138 C694 002E"), vbInformation, SLC_U("BE44 AD50 0020 C124 C815")
         Exit Sub
     End If
-    ChangeSettings False, False, False
+    ChangeSettings False, False, False, True
 End Sub
 
 Public Sub SLC_ResetSettingsClick(ByVal control As Office.IRibbonControl)
@@ -1062,6 +1098,7 @@ Public Sub SLC_SettingPressed(ByVal control As Office.IRibbonControl, ByRef retu
         Case "fullEmail": returnedVal = mFullEmail
         Case "ignoreCase": returnedVal = mIgnoreCase
         Case "keepFirst": returnedVal = mKeepFirst
+        Case "includePath": returnedVal = mIncludePath
     End Select
 End Sub
 
@@ -1071,6 +1108,7 @@ Public Sub SLC_SettingClick(ByVal control As Office.IRibbonControl, ByVal presse
         Case "fullEmail": ChangeSettings pressed, mIgnoreCase, mKeepFirst
         Case "ignoreCase": ChangeSettings mFullEmail, pressed, mKeepFirst
         Case "keepFirst": ChangeSettings mFullEmail, mIgnoreCase, pressed
+        Case "includePath": SetIncludePath pressed
     End Select
 End Sub
 
@@ -1090,12 +1128,13 @@ Private Function SettingsMenuXml(ByVal prefix As String) As String
     xml = xml & SettingsCheck(prefix, "fullEmail", SLC_U("BA54 C77C 0020 C804 CCB4 0020 C8FC C18C 0020 BE44 AD50 0020 0028 0040 0020 B4A4 0020 D3EC D568 0029"), rulesEnabled)
     xml = xml & SettingsCheck(prefix, "ignoreCase", SLC_U("B300 C18C BB38 C790 0020 BB34 C2DC"), rulesEnabled)
     xml = xml & SettingsCheck(prefix, "keepFirst", SLC_U("BE44 AD50 0020 D6C4 0020 CCAB 0020 BAA9 B85D 0020 C720 C9C0"), Not mBusy)
+    xml = xml & SettingsCheck(prefix, "includePath", SLC_U("C774 BC88 0020 BAA9 B85D C5D0 0020 C6D0 BCF8 0020 C804 CCB4 0020 ACBD B85C 0020 D45C C2DC"), rulesEnabled)
     xml = xml & "<button id=""" & prefix & SLC_U("0052 0065 0073 0065 0074 0053 0065 0074 0074 0069 006E 0067 0073 0022 0020 006C 0061 0062 0065 006C 003D 0022 AE30 BCF8 AC12 C73C B85C 0020 B418 B3CC B9AC AE30 0022 0020 0065 006E 0061 0062 006C 0065 0064 003D 0022") & _
         XmlBoolean(rulesEnabled) & """ onAction=""SLC_ResetSettingsClick""/>"
     If mPending Is Nothing Then
-        xml = xml & MenuLabel(prefix & "SettingsNote", SLC_U("C124 C815 C740 0020 B2E4 C74C 0020 0045 0078 0063 0065 006C 0020 C2E4 D589 C5D0 B3C4 0020 AE30 C5B5 D569 B2C8 B2E4 002E"))
+        xml = xml & MenuLabel(prefix & "SettingsNote", SLC_U("C804 CCB4 0020 ACBD B85C 0020 D45C C2DC B294 0020 BAA9 B85D C744 0020 BE44 C6B0 BA74 0020 AEBC C9D1 B2C8 B2E4 002E"))
     Else
-        xml = xml & MenuLabel(prefix & "SettingsNote", SLC_U("BE44 AD50 0020 AE30 C900 C744 0020 BC14 AFB8 B824 BA74 0020 CCAB 0020 BAA9 B85D C744 0020 BE44 C6CC 0020 C8FC C138 C694 002E"))
+        xml = xml & MenuLabel(prefix & "SettingsNote", SLC_U("BE44 AD50 0020 AE30 C900 C774 B098 0020 ACBD B85C 0020 D45C C2DC B97C 0020 BC14 AFB8 B824 BA74 0020 CCAB 0020 BAA9 B85D C744 0020 BE44 C6CC 0020 C8FC C138 C694 002E"))
     End If
     SettingsMenuXml = xml & "</menu>"
 End Function
@@ -1115,15 +1154,18 @@ Private Sub RefreshSettingsControls(ByVal control As CommandBarControl)
                 button.Enabled = Not mBusy And (mPending Is Nothing)
             Case UI_TAG & ".keepFirst"
                 checked = mKeepFirst
+            Case UI_TAG & ".includePath"
+                checked = mIncludePath
+                button.Enabled = Not mBusy And (mPending Is Nothing)
             Case UI_TAG & ".resetSettings"
                 button.Enabled = Not mBusy And (mPending Is Nothing)
             Case UI_TAG & ".settingsNote"
                 button.Visible = True
                 button.Enabled = False
                 If mPending Is Nothing Then
-                    button.Caption = SLC_U("C124 C815 C740 0020 B2E4 C74C 0020 0045 0078 0063 0065 006C 0020 C2E4 D589 C5D0 B3C4 0020 AE30 C5B5 D569 B2C8 B2E4 002E")
+                    button.Caption = SLC_U("C804 CCB4 0020 ACBD B85C 0020 D45C C2DC B294 0020 BAA9 B85D C744 0020 BE44 C6B0 BA74 0020 AEBC C9D1 B2C8 B2E4 002E")
                 Else
-                    button.Caption = SLC_U("BE44 AD50 0020 AE30 C900 C744 0020 BC14 AFB8 B824 BA74 0020 CCAB 0020 BAA9 B85D C744 0020 BE44 C6CC 0020 C8FC C138 C694 002E")
+                    button.Caption = SLC_U("BE44 AD50 0020 AE30 C900 C774 B098 0020 ACBD B85C 0020 D45C C2DC B97C 0020 BC14 AFB8 B824 BA74 0020 CCAB 0020 BAA9 B85D C744 0020 BE44 C6CC 0020 C8FC C138 C694 002E")
                 End If
         End Select
         If checked Then button.State = msoButtonDown Else button.State = msoButtonUp
@@ -1147,10 +1189,13 @@ Private Function EqualityMessage(ByVal a As CSLCList, ByVal b As CSLCList) As St
     If a.ErrorCount + b.ErrorCount > 0 Then
         EqualityMessage = SLC_U("C624 B958 0020 C140 C744 0020 BE80 0020 B098 BA38 C9C0 0020 AC12 ACFC 0020 AC1C C218 AC00 0020 AC19 C2B5 B2C8 B2E4 002E") & vbCrLf & _
             SLC_U("C81C C678 D55C 0020 C624 B958 003A 0020 CCAB 0020 BAA9 B85D 0020") & CStr(a.ErrorCount) & SLC_U("AC1C 0020 002F 0020 B450 0020 BC88 C9F8 0020 BAA9 B85D 0020") & CStr(b.ErrorCount) & SLC_U("AC1C")
+        If a.ErrorCount > 0 Then EqualityMessage = EqualityMessage & vbCrLf & SLC_U("CCAB 0020 BAA9 B85D 0020 C624 B958 0020 C704 CE58 003A 0020") & SLC_ErrorLocations(a)
+        If b.ErrorCount > 0 Then EqualityMessage = EqualityMessage & vbCrLf & SLC_U("B458 C9F8 0020 BAA9 B85D 0020 C624 B958 0020 C704 CE58 003A 0020") & SLC_ErrorLocations(b)
     Else
         EqualityMessage = SLC_U("C120 D0DD D55C 0020 BE44 AD50 0020 AE30 C900 C73C B85C 0020 B450 0020 BAA9 B85D C758 0020 AC12 ACFC 0020 AC1C C218 AC00 0020 AC19 C2B5 B2C8 B2E4 002E")
     End If
-    EqualityMessage = EqualityMessage & vbCrLf & SLC_U("ACB0 ACFC 0020 D30C C77C C740 0020 B9CC B4E4 C9C0 0020 C54A C558 C2B5 B2C8 B2E4 002E")
+    EqualityMessage = EqualityMessage & vbCrLf & SLC_U("BE44 AD50 D55C 0020 D56D BAA9 003A 0020 AC01 0020") & Format$(a.Total, "#,##0") & SLC_U("AC1C") & _
+        vbCrLf & SLC_RulesText(a.CompareFullEmail, a.IgnoreCase) & vbCrLf & SLC_U("ACB0 ACFC 0020 D30C C77C C740 0020 B9CC B4E4 C9C0 0020 C54A C558 C2B5 B2C8 B2E4 002E")
 End Function
 
 Public Sub SLC_About()
@@ -1161,9 +1206,9 @@ Public Sub SLC_About()
         SLC_U("0033 002E 0020 B450 0020 BC88 C9F8 0020 BAA9 B85D C744 0020 C120 D0DD D558 ACE0 0020 005B B450 0020 BC88 C9F8 0020 BAA9 B85D 0020 B2F4 C544 0020 BE44 AD50 005D B97C 0020 B204 B974 C138 C694 002E") & vbCrLf & vbCrLf & _
         SLC_U("C120 D0DD D55C 0020 C140 0020 C804 CCB4 AC00 0020 BAA9 B85D 0020 D558 B098 C785 B2C8 B2E4 002E 0020 C21C C11C C640 0020 BC29 D5A5 C740 0020 BB34 C2DC D558 ACE0 0020 AC12 BCC4 0020 AC1C C218 B97C 0020 BE44 AD50 D569 B2C8 B2E4 002E") & vbCrLf & _
         SLC_U("005B BE44 AD50 0020 C124 C815 005D C5D0 C11C 0020 BA54 C77C 0020 C804 CCB4 0020 C8FC C18C 00B7 B300 C18C BB38 C790 0020 BB34 C2DC 00B7 CCAB 0020 BAA9 B85D 0020 C720 C9C0 B97C 0020 C120 D0DD D558 C138 C694 002E") & vbCrLf & _
-        SLC_U("AE30 BCF8 AC12 C740 0020 0040 0020 C55E BD80 BD84 0020 BE44 AD50 002C 0020 B300 C18C BB38 C790 0020 AD6C BD84 002C 0020 BE44 AD50 0020 D6C4 0020 CCAB 0020 BAA9 B85D 0020 BE44 C6B0 AE30 C785 B2C8 B2E4 002E") & vbCrLf & _
+        SLC_U("AE30 BCF8 AC12 C740 0020 B2E8 C77C 0020 BA54 C77C 0020 C8FC C18C C758 0020 0040 0020 C55E BD80 BD84 0020 BE44 AD50 002C 0020 B300 C18C BB38 C790 0020 AD6C BD84 002C 0020 BE44 AD50 0020 D6C4 0020 CCAB 0020 BAA9 B85D 0020 BE44 C6B0 AE30 C785 B2C8 B2E4 002E") & vbCrLf & _
         SLC_U("AC19 C73C BA74 0020 ACB0 ACFC 0020 D30C C77C C744 0020 B9CC B4E4 C9C0 0020 C54A C2B5 B2C8 B2E4 002E 0020 CC28 C774 AC00 0020 C788 C73C BA74 0020 ACB0 ACFC B97C 0020 C9C1 C811 0020 C800 C7A5 D558 C138 C694 002E") & vbCrLf & _
-        SLC_U("C124 C815 C740 0020 C790 B3D9 C73C B85C 0020 AE30 C5B5 D569 B2C8 B2E4 002E 0020 005B AE30 BCF8 AC12 C73C B85C 0020 B418 B3CC B9AC AE30 005D B85C 0020 CD08 AE30 D654 D560 0020 C218 0020 C788 C2B5 B2C8 B2E4 002E") & vbCrLf & _
+        SLC_U("C138 0020 C124 C815 C740 0020 C790 B3D9 C73C B85C 0020 AE30 C5B5 D569 B2C8 B2E4 002E 0020 C804 CCB4 0020 ACBD B85C 0020 D45C C2DC B294 0020 CCAB 0020 BAA9 B85D C744 0020 BE44 C6B0 BA74 0020 AEBC C9D1 B2C8 B2E4 002E") & vbCrLf & _
         SLC_U("B2F4 C740 0020 B4A4 0020 C6D0 BCF8 C744 0020 ACE0 CCD0 B3C4 0020 C774 BBF8 0020 B2F4 AE34 0020 AC12 C740 0020 BC14 B00C C9C0 0020 C54A C2B5 B2C8 B2E4 002E 0020 0045 0078 0063 0065 006C 0020 C885 B8CC 0020 C2DC 0020 C0AC B77C C9D1 B2C8 B2E4 002E") & vbCrLf & _
         SLC_U("005B C791 C5C5 0020 CDE8 C18C 005D 0020 B610 B294 0020 0045 0073 0063 B85C 0020 CDE8 C18C B97C 0020 C694 CCAD D55C 0020 B4A4 0020 C644 B8CC 0020 C548 B0B4 B97C 0020 D655 C778 D558 C138 C694 002E") & vbCrLf & _
         SLC_U("0031 0030 0030 002C 0030 0030 0030 C140 C740 0020 C785 B825 0020 D55C B3C4 C774 BA70 0020 C644 B8CC 0020 BCF4 C7A5 B7C9 C774 0020 C544 B2D9 B2C8 B2E4 002E 0020 D589 0020 BC88 D638 B85C 0020 C784 C758 0020 BD84 D560 D558 C9C0 0020 B9C8 C138 C694 002E"), _
@@ -1220,6 +1265,24 @@ Public Function SLC_TestAll() As String
     cancelChecks = SLC_CancellationDecisionTests()
     Set wb = Application.Workbooks.Add(xlWBATWorksheet)
     Set ws = wb.Worksheets(1)
+    ' An unrelated edit must not change the blank count of an explicit selection.
+    ws.Range("A1").Value2 = "only"
+    Set b = TestSnapshot(ws.Range("A1:A10"))
+    AssertR11 b.Total = 1 And b.BlankCount = 9 And b.VisibleCellCount = 10, "Explicit trailing blanks"
+    Set b = TestSnapshot(ws.Range("D2:D5"))
+    AssertR11 b.Total = 0 And b.BlankCount = 4, "Outside used range"
+    Set b = TestSnapshot(Application.Union(ws.Columns("A"), ws.Range("D2:D5")))
+    AssertR11 b.Total = 1 And b.BlankCount = 4, "Mixed whole-column and bounded selection"
+    If Not TestRejects(ws.Range("A1:A100001"), ERR_LIMIT) Then Err.Raise ERR_DATA, , "Trailing blanks escaped visible cap"
+    ws.Range("B10").Value2 = "outside"
+    Set b = TestSnapshot(ws.Range("A1:A10"))
+    AssertR11 b.Total = 1 And b.BlankCount = 9, "Unrelated edit changed collection"
+    ws.Rows(5).Hidden = True
+    Set b = TestSnapshot(ws.Range("A1:A10"))
+    AssertR11 b.Total = 1 And b.BlankCount = 8, "Hidden blank excluded"
+    ws.Rows(5).Hidden = False
+    ws.Range("A1,B10").ClearContents
+    n = n + 6
     ws.Range("B2:E2").NumberFormat = "@"
     ws.Range("B2").Value2 = "USER@A.COM"
     ws.Range("C2").Value2 = "123.0"
@@ -1346,12 +1409,12 @@ End Function
 Public Function SLC_StatusPreservationTests() As String
     ' Synthetic bounded regression: standard status, external text, literal FALSE.
     Dim wb As Workbook, ws As Worksheet, output As Workbook, saved As CSLCList
-    Dim oldBusy As Boolean, oldCancelled As Boolean, oldKeep As Boolean
+    Dim oldBusy As Boolean, oldCancelled As Boolean, oldKeep As Boolean, savedPath As Boolean
     Dim oldPhase As String, oldOutcome As String, oldStatus As Variant
     Dim oldCancel As Long, value As Variant, expected As Variant, i As Long
     Dim failureNumber As Long, failureText As String
     If mBusy Then Err.Raise ERR_DATA, , "An active comparison prevents testing"
-    Set saved = mPending: oldKeep = mKeepFirst: oldCancel = Application.EnableCancelKey
+    Set saved = mPending: oldKeep = mKeepFirst: savedPath = mIncludePath: oldCancel = Application.EnableCancelKey
     oldStatus = Application.StatusBar: oldPhase = mPhase: oldOutcome = mLastOutcome
     oldBusy = mBusy: oldCancelled = mCancelled
     On Error GoTo Failed
@@ -1384,7 +1447,7 @@ Public Function SLC_StatusPreservationTests() As String
         mBusy = False: mCancelled = False
     Next i
     wb.Close SaveChanges:=False: Set wb = Nothing
-    Set mPending = saved: mKeepFirst = oldKeep
+    Set mPending = saved: mKeepFirst = oldKeep: mIncludePath = savedPath
     mBusy = oldBusy: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     Application.EnableCancelKey = oldCancel
     RefreshUI
@@ -1394,7 +1457,7 @@ Failed:
     failureNumber = Err.Number: failureText = Err.Description
     On Error Resume Next
     If Not wb Is Nothing Then wb.Close SaveChanges:=False
-    Set mPending = saved: mKeepFirst = oldKeep
+    Set mPending = saved: mKeepFirst = oldKeep: mIncludePath = savedPath
     mBusy = oldBusy: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     Application.EnableCancelKey = oldCancel
     RefreshUI
@@ -1406,13 +1469,13 @@ Public Function SLC_UsabilityTests() As String
     ' Fast essential R11 checks: synthetic documents; a unique, removed settings key.
     Dim source As Workbook, result As Workbook, preview As Workbook, firstResult As Workbook
     Dim oldBook As Workbook, ws As Worksheet, oldPending As CSLCList, captured As CSLCList
-    Dim oldCancel As XlEnableCancelKey, oldEvents As Boolean, oldStatus As Variant
+    Dim oldCancel As XlEnableCancelKey, oldEvents As Boolean
     Dim oldOutcome As String, oldPhase As String, oldCancelled As Boolean
     Dim savedFull As Boolean, savedIgnore As Boolean, savedKeep As Boolean, savedLoaded As Boolean
     Dim reportResult As String, n As Long, errNo As Long, errText As String, reason As String
     Dim i As Long, books As Long, full As Boolean, ignore As Boolean, scope As String
     Dim popup As CommandBarPopup, menuDocument As Object, kind As Variant, testStage As String
-    Dim savedTestTrace As Variant
+    Dim savedTestTrace As Variant, savedPath As Boolean, msg As String, labelCell As Range
     If mBusy Then SLC_UsabilityTests = "FAIL: an active comparison prevents testing": Exit Function
     If Len(mSettingsTestSection) > 0 Then SLC_UsabilityTests = "FAIL: settings test already active": Exit Function
     On Error GoTo InitialStateFailed
@@ -1422,9 +1485,9 @@ Public Function SLC_UsabilityTests() As String
     Set oldPending = mPending
     oldCancel = Application.EnableCancelKey
     oldEvents = Application.EnableEvents
-    oldStatus = Application.StatusBar
     oldOutcome = mLastOutcome: oldPhase = mPhase: oldCancelled = mCancelled
     savedFull = mFullEmail: savedIgnore = mIgnoreCase: savedKeep = mKeepFirst: savedLoaded = mSettingsLoaded
+    savedPath = mIncludePath
     On Error GoTo Failed
     testStage = "isolated settings defaults"
     TraceR11 testStage
@@ -1433,6 +1496,7 @@ Public Function SLC_UsabilityTests() As String
     mSettingsTestSection = scope
     mSettingsLoaded = False
     Set mPending = Nothing
+    mIncludePath = False
     LoadSettings
     Call AssertR11(Not mFullEmail And Not mIgnoreCase And Not mKeepFirst, "Initial defaults")
     n = n + 1
@@ -1463,8 +1527,13 @@ Public Function SLC_UsabilityTests() As String
     TraceR11 "validate context menu XML"
     For Each kind In Array("Cell", "Row", "Column", "Table", "CellLayout", "RowLayout", "ColumnLayout", "TableLayout")
         Call AssertR11(menuDocument.LoadXML(SLC_MenuXml(CStr(kind))), "Generated context XML parses")
-        Call AssertR11(menuDocument.selectNodes("//slc:checkBox").Length = 3, "Every context has three shared settings: " & CStr(kind))
+        Call AssertR11(menuDocument.selectNodes("//slc:checkBox").Length = 4, "All settings including source path: " & CStr(kind))
     Next kind
+    Set labelCell = ThisWorkbook.Worksheets(1).Range("A1")
+    AssertR11 SourceLabel(labelCell) = ThisWorkbook.Name & " / " & labelCell.Worksheet.Name & "!A1", "Filename only by default"
+    SLC_ToggleIncludePath
+    AssertR11 SourceLabel(labelCell) = ThisWorkbook.FullName & " / " & labelCell.Worksheet.Name & "!A1", "Optional source path"
+    AssertR11 GetSetting(SETTINGS_APP, scope, SETTINGS_KEY, "") = "1|0|0|0", "Path option is not persisted"
     n = n + 1
     mStarted = Timer: mCancelled = False
     testStage = "report output and rollback"
@@ -1486,6 +1555,10 @@ Public Function SLC_UsabilityTests() As String
         ws.Activate: ws.Range("A1").Select
         RunSelection True, result, True
         Call AssertR11(mPending.CompareFullEmail = full And mPending.IgnoreCase = ignore, "Snapshot carries rules")
+        If i = 0 Then
+            SLC_ToggleIncludePath
+            AssertR11 mIncludePath, "Path setting frozen with snapshot"
+        End If
         books = Application.Workbooks.Count
         ws.Range("B1").Select
         RunSelection False, result, True
@@ -1499,6 +1572,7 @@ Public Function SLC_UsabilityTests() As String
             Call AssertR11(Application.Workbooks.Count = books, "No workbook on equality")
         End If
         Call AssertR11(mPending Is Nothing, "Default success clears first list")
+        AssertR11 Not mIncludePath, "Clearing list resets path"
         n = n + 1
     Next i
     testStage = "invalid stored settings"
@@ -1526,7 +1600,11 @@ Public Function SLC_UsabilityTests() As String
     RunSelection False, result, True
     Call AssertR11(result Is Nothing And mPending Is Nothing, "Same duplicates and excluded error: no output, clear")
     Call AssertR11(Application.Workbooks.Count = books And source.Saved, "Equal comparison preserves source and documents")
-    Call AssertR11(InStr(EqualityMessage(captured, TestSnapshot(ws.Range("B1:B3"))), SLC_U("CCAB 0020 BAA9 B85D 0020 0031 AC1C")) > 0, "Error exclusion notice")
+    ws.Range("B3").Value2 = CVErr(xlErrRef)
+    msg = EqualityMessage(captured, TestSnapshot(ws.Range("B1:B3")))
+    AssertR11 InStr(msg, SLC_U("CCAB 0020 BAA9 B85D 0020 0031 AC1C")) > 0 And InStr(msg, SLC_U("AC01 0020 0032 AC1C")) > 0, "Comparison and exclusion counts"
+    AssertR11 InStr(msg, "A3 (#N/A)") > 0 And InStr(msg, "B3 (#REF!)") > 0, "Error locations for both lists"
+    AssertR11 InStr(msg, SLC_RulesText(False, False)) > 0, "Equality specifies actual rules"
     n = n + 1
     testStage = "different counts and default clearing"
     TraceR11 testStage
@@ -1542,6 +1620,7 @@ Public Function SLC_UsabilityTests() As String
     testStage = "settings locking and snapshot reuse"
     TraceR11 testStage
     Call AssertR11(ApplySettings(False, False, True, reason), "Enable reuse")
+    SLC_ToggleIncludePath
     source.Activate: ws.Range("A1:A2").Select
     RunSelection True, result, True
     Set captured = mPending
@@ -1560,6 +1639,7 @@ Public Function SLC_UsabilityTests() As String
     RunSelection False, result, True
     Call AssertR11(result Is Nothing, "Stored snapshot still matches")
     Call AssertR11(mPending Is captured, "Reuse preserves snapshot identity")
+    AssertR11 mIncludePath, "Path preserved for reuse"
     PreviewSnapshot preview, True
     Call AssertR11(preview.Worksheets.Count = 2, "Explicit preview remains available")
     preview.Close SaveChanges:=False: Set preview = Nothing
@@ -1605,6 +1685,7 @@ Public Function SLC_UsabilityTests() As String
     SLC_Clear
     SLC_ResetSettings
     Call AssertR11(mPending Is Nothing, "Explicit clear")
+    AssertR11 Not mIncludePath, "Explicit clear resets path"
     Call AssertR11(GetSetting(SETTINGS_APP, scope, SETTINGS_KEY, "") = "1|0|0|0", "Reset saves defaults")
     Call AssertR11(ws.Range("A1").Value2 = "source changed after capture", "Clear preserves source")
     n = n + 1
@@ -1613,6 +1694,7 @@ Public Function SLC_UsabilityTests() As String
     DeleteSetting SETTINGS_APP, scope
     mSettingsTestSection = ""
     Set mPending = oldPending
+    mIncludePath = savedPath
     mSettingsLoaded = savedLoaded: mFullEmail = savedFull: mIgnoreCase = savedIgnore: mKeepFirst = savedKeep
     mBusy = False: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     Application.EnableEvents = oldEvents
@@ -1640,6 +1722,7 @@ Failed:
     End If
     mSettingsTestSection = ""
     Set mPending = oldPending
+    mIncludePath = savedPath
     mSettingsLoaded = savedLoaded: mFullEmail = savedFull: mIgnoreCase = savedIgnore: mKeepFirst = savedKeep
     mBusy = False: mCancelled = oldCancelled: mPhase = oldPhase: mLastOutcome = oldOutcome
     TraceR11 "cleanup application state: " & testStage & " / " & CStr(errNo) & " / " & errText
@@ -1657,6 +1740,61 @@ InitialStateFailed:
     SLC_UsabilityTests = "FAIL: initial application state / " & CStr(Err.Number) & " / " & Err.Description
     On Error Resume Next
     ThisWorkbook.Worksheets(1).Range("A1").Formula = savedTestTrace
+End Function
+
+' Optional synthetic benchmark for the isolated runner. It never uses Selection
+' or writes preferences. TestSnapshot keeps the limits but omits warning dialogs.
+Public Function SLC_ReportBenchmark(ByVal itemCount As Long) As String
+    Dim source As Workbook, output As Workbook, previous As Workbook, ws As Worksheet
+    Dim a As CSLCList, b As CSLCList, values() As Variant, i As Long, suffix As String
+    Dim oldEvents As Boolean, oldCancel As Long, oldPhase As String, oldCancelled As Boolean
+    Dim startTime As Double, elapsed As Double, answer As String
+    If mBusy Or Not (mPending Is Nothing) Then Exit Function
+    If itemCount < 1 Or itemCount > MAX_VISIBLE Then Exit Function
+    Set previous = Application.ActiveWorkbook
+    oldEvents = Application.EnableEvents: oldCancel = Application.EnableCancelKey
+    oldPhase = mPhase: oldCancelled = mCancelled
+    On Error GoTo Failed
+    mBusy = True: mCancelled = False
+    Application.EnableEvents = False
+    Set source = Application.Workbooks.Add(xlWBATWorksheet)
+    Set ws = source.Worksheets(1)
+    ReDim values(1 To itemCount, 1 To 2)
+    For i = 1 To itemCount
+        suffix = Format$(i, "000000")
+        values(i, 1) = String$(42, "x") & suffix
+        values(i, 2) = String$(42, "y") & suffix
+    Next i
+    ws.Range("A1").Resize(itemCount, 2).NumberFormat = "@"
+    ws.Range("A1").Resize(itemCount, 2).Value2 = values
+    source.Saved = True
+    Set a = TestSnapshot(ws.Range("A1").Resize(itemCount, 1))
+    startTime = Timer
+    Set b = TestSnapshot(ws.Range("B1").Resize(itemCount, 1))
+    Set output = ShowComparison(a, b)
+    elapsed = Timer - startTime
+    If elapsed < 0 Then elapsed = elapsed + 86400#
+    AssertR11 source.Saved And a.Total = itemCount And b.Total = itemCount, "Benchmark inputs"
+    With output.Worksheets(1)
+        AssertR11 .AutoFilter.Range.Rows.Count = 2 * itemCount + 1, "Difference row count"
+        AssertR11 .Cells(9, 3).Value2 = values(1, 1), "First value"
+        AssertR11 .Cells(8 + 2 * itemCount, 5).Value2 = values(itemCount, 2), "Last value"
+        AssertR11 Not .UsedRange.HasFormula, "No formulas"
+    End With
+    answer = "PASS: rows=" & CStr(2 * itemCount) & ", compareSeconds=" & Trim$(Str$(elapsed))
+CleanUp:
+    On Error Resume Next
+    If Not output Is Nothing Then output.Close SaveChanges:=False
+    If Not source Is Nothing Then source.Close SaveChanges:=False
+    If Not previous Is Nothing Then previous.Activate
+    Application.EnableEvents = oldEvents: Application.EnableCancelKey = oldCancel
+    mBusy = False: mCancelled = oldCancelled: mPhase = oldPhase
+    RefreshUI
+    SLC_ReportBenchmark = answer
+    Exit Function
+Failed:
+    answer = "FAIL: " & CStr(Err.Number) & " / " & Err.Description
+    Resume CleanUp
 End Function
 
 Private Sub TraceR11(ByVal stage As String)

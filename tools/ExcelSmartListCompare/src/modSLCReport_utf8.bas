@@ -2,12 +2,38 @@ Attribute VB_Name = "modSLCReport"
 Option Explicit
 
 Private Const OUTPUT_CHUNK As Long = 1024
+Private Const MAX_REPORTED_ERRORS As Long = 3
+Private mWriteSeconds As Double
+Private mFormatSeconds As Double
+Private mReportStage As String
+Private mStageStarted As Double
 
 ' Private fault injection is armed only inside SLC_ReportTests.
 ' These deterministic faults do not simulate or verify a physical Esc key.
 Private mTestAbortCode As Long
 Private mTestWritesRemaining As Long
 Private mTestAbortFired As Boolean
+
+' Elapsed seconds for the last attempted difference sheet. No source data is retained.
+Public Function SLC_ReportSeconds(ByVal stage As String) As Double
+    Select Case stage
+        Case "write": SLC_ReportSeconds = mWriteSeconds
+        Case "format": SLC_ReportSeconds = mFormatSeconds
+    End Select
+End Function
+
+Private Sub SetReportStage(ByVal stage As String)
+    Dim nowSeconds As Double, elapsed As Double
+    nowSeconds = Timer
+    elapsed = nowSeconds - mStageStarted
+    If elapsed < 0 Then elapsed = elapsed + 86400#
+    Select Case mReportStage
+        Case "write": mWriteSeconds = elapsed
+        Case "format": mFormatSeconds = elapsed
+    End Select
+    mStageStarted = nowSeconds
+    mReportStage = stage
+End Sub
 
 Public Function SLC_WriteUsabilityResults(ByVal a As CSLCList, ByVal b As CSLCList, _
                                          ByVal matched As Long, ByVal excessA As Long, ByVal excessB As Long) As Workbook
@@ -27,6 +53,8 @@ Private Function WriteReport(ByVal a As CSLCList, ByVal b As CSLCList, _
     ' Equality returns before creating any workbook or changing Excel state.
     If Not b Is Nothing Then
         If excessA = 0 And excessB = 0 Then Exit Function
+        mWriteSeconds = 0
+        mFormatSeconds = 0
     End If
     On Error GoTo Failed
     oldScreen = Application.ScreenUpdating
@@ -67,6 +95,7 @@ Failed:
     errText = Err.Description
     DisarmTestAbort
     On Error Resume Next
+    If Len(mReportStage) > 0 Then SetReportStage vbNullString
     If Not wb Is Nothing Then wb.Close SaveChanges:=False
     If Not oldBook Is Nothing Then oldBook.Activate
     If setState Then
@@ -156,16 +185,51 @@ Private Function ErrorSummary(ByVal list As CSLCList) As String
     ErrorSummary = "표시 " & list.ErrorSamples.Count & "개 / 표시하지 않은 오류 " & list.OmittedErrors & "개"
 End Function
 
+Public Function SLC_ErrorLocations(ByVal list As CSLCList) As String
+    Dim i As Long, shown As Long, sample As Variant, result As String
+    If list Is Nothing Then Exit Function
+    If list.ErrorCount = 0 Then Exit Function
+    shown = list.ErrorSamples.Count
+    If shown > MAX_REPORTED_ERRORS Then shown = MAX_REPORTED_ERRORS
+    For i = 1 To shown
+        sample = list.ErrorSamples(i)
+        If i > 1 Then result = result & ", "
+        result = result & CStr(sample(0)) & " (" & CStr(sample(1)) & ")"
+    Next i
+    If list.ErrorCount > shown Then
+        If shown > 0 Then result = result & " / "
+        result = result & "생략 " & CStr(list.ErrorCount - shown) & "개"
+    End If
+    SLC_ErrorLocations = result
+End Function
+
 Private Sub WriteDifferences(ByVal ws As Worksheet, ByVal a As CSLCList, ByVal b As CSLCList)
     Dim keys As Variant, k As Variant, buffer() As Variant, fill As Long, outRow As Long, tick As Long
+    Dim ca As Long, cb As Long, exclusionNote As String, exclusionHeight As Long
+    Dim firstOnly As String, secondOnly As String, differentCount As String, status As String
+    SetReportStage "write"
+    ' In the ASCII imports, decoding each localized literal calls SLC_U.
+    firstOnly = "첫 목록에만 있음"
+    secondOnly = "둘째 목록에만 있음"
+    differentCount = "개수가 다름"
     InitBuffer buffer, 10
     outRow = 1
+    exclusionNote = "숨긴 셀·필터로 가려진 셀은 제외합니다. 오류 셀은 비교하지 못했습니다."
+    exclusionHeight = 52
+    If a.ErrorCount > 0 Then
+        exclusionNote = exclusionNote & vbLf & "첫 목록 오류: " & SLC_ErrorLocations(a)
+        exclusionHeight = exclusionHeight + 32
+    End If
+    If b.ErrorCount > 0 Then
+        exclusionNote = exclusionNote & vbLf & "둘째 목록 오류: " & SLC_ErrorLocations(b)
+        exclusionHeight = exclusionHeight + 32
+    End If
     PutRow ws, buffer, fill, outRow, Array("두 목록의 차이", "값이나 개수가 다른 항목만 표시합니다.")
     PutRow ws, buffer, fill, outRow, Array("첫 번째 목록", a.Source)
     PutRow ws, buffer, fill, outRow, Array("두 번째 목록", b.Source)
     PutRow ws, buffer, fill, outRow, Array("담은 시각", "첫 목록: " & Format$(a.CapturedAt, "yyyy-mm-dd hh:nn:ss"), "둘째 목록: " & Format$(b.CapturedAt, "yyyy-mm-dd hh:nn:ss"))
     PutRow ws, buffer, fill, outRow, Array("비교한 값의 개수", "첫 목록: " & CStr(a.Total) & "개", "둘째 목록: " & CStr(b.Total) & "개", "원본 값은 처음 발견한 셀의 예입니다.")
-    PutRow ws, buffer, fill, outRow, Array("비교에서 뺀 셀", "첫 목록: " & ExclusionText(a), "둘째 목록: " & ExclusionText(b), "숨긴 셀·필터로 가려진 셀은 제외합니다. 오류 셀은 비교하지 못했습니다.")
+    PutRow ws, buffer, fill, outRow, Array("비교에서 뺀 셀", "첫 목록: " & ExclusionText(a), "둘째 목록: " & ExclusionText(b), exclusionNote)
     PutRow ws, buffer, fill, outRow, Array("비교 설정", SLC_RulesText(a.CompareFullEmail, a.IgnoreCase), "더 많은 개수와 원본 셀 위치: F~K열 선택 → 우클릭 → 숨기기 취소")
     FlushRows ws, buffer, fill, outRow
     WriteHeaders ws, Array("차이", "비교한 값", "첫 목록 원본 값 (예)", "첫 목록 개수", _
@@ -173,26 +237,32 @@ Private Sub WriteDifferences(ByVal ws As Worksheet, ByVal a As CSLCList, ByVal b
     outRow = 9
     keys = a.Counts.Keys
     For Each k In keys
-        AddDifference ws, buffer, fill, outRow, a, b, CStr(k)
+        ca = CLng(a.Counts(k))
+        cb = CountOf(b, CStr(k))
+        If ca <> cb Then
+            If cb = 0 Then status = firstOnly Else status = differentCount
+            AddDifference ws, buffer, fill, outRow, a, b, CStr(k), ca, cb, status
+        End If
         tick = tick + 1
         If tick Mod 128 = 0 Then SLC_WorkCheckpoint
     Next k
     keys = b.Counts.Keys
     For Each k In keys
-        If Not a.Counts.Exists(CStr(k)) Then AddDifference ws, buffer, fill, outRow, a, b, CStr(k)
+        If Not a.Counts.Exists(k) Then AddDifference ws, buffer, fill, outRow, a, b, CStr(k), 0, CLng(b.Counts(k)), secondOnly
         tick = tick + 1
         If tick Mod 128 = 0 Then SLC_WorkCheckpoint
     Next k
     FlushRows ws, buffer, fill, outRow
-    FormatTable ws, outRow - 1, 10, True, 8
+    SetReportStage "format"
+    ' Apply the final widths before wrapping long text across a large result.
     ws.Columns("A").ColumnWidth = 20
     ws.Columns("B").ColumnWidth = 32
     ws.Columns("C").ColumnWidth = 26
     ws.Columns("E").ColumnWidth = 26
     ws.Columns("D").ColumnWidth = 13
-    ws.Columns("F:H").ColumnWidth = 13
-    ws.Columns("G:H").ColumnWidth = 18
-    ws.Columns("I:J").ColumnWidth = 18
+    ws.Columns("F").ColumnWidth = 13
+    ws.Columns("G:J").ColumnWidth = 18
+    FormatTable ws, outRow - 1, 10, True, 8
     ws.Range("D9:D" & CStr(outRow - 1)).NumberFormat = "0"
     ws.Range("F9:H" & CStr(outRow - 1)).NumberFormat = "0"
     ws.Columns("G:J").Hidden = True
@@ -203,9 +273,10 @@ Private Sub WriteDifferences(ByVal ws As Worksheet, ByVal a As CSLCList, ByVal b
     ws.Range("D6:F6").Merge
     ws.Range("C7:F7").Merge
     ws.Rows(4).RowHeight = 42
-    ws.Rows(6).RowHeight = 52
+    ws.Rows(6).RowHeight = exclusionHeight
     ws.Rows(7).RowHeight = 48
     ws.Range("A1:J1").Font.Bold = True
+    SetReportStage vbNullString
 End Sub
 
 Private Function ExclusionText(ByVal list As CSLCList) As String
@@ -214,23 +285,32 @@ End Function
 
 
 Private Sub AddDifference(ByVal ws As Worksheet, ByRef buffer() As Variant, ByRef fill As Long, _
-                          ByRef outRow As Long, ByVal a As CSLCList, ByVal b As CSLCList, ByVal key As String)
-    Dim ca As Long, cb As Long, leftA As Long, leftB As Long, status As String
-    ca = CountOf(a, key)
-    cb = CountOf(b, key)
-    If ca = cb Then Exit Sub
-    If ca = 0 Then
-        status = "둘째 목록에만 있음"
-    ElseIf cb = 0 Then
-        status = "첫 목록에만 있음"
-    ElseIf ca <> cb Then
-        status = "개수가 다름"
-    Else
-        status = "중복 (개수 일치)"
-    End If
+                          ByRef outRow As Long, ByVal a As CSLCList, ByVal b As CSLCList, _
+                          ByVal key As String, ByVal ca As Long, ByVal cb As Long, ByVal status As String)
+    Dim leftA As Long, leftB As Long
+    Dim rawA As String, rawB As String, addressA As String, addressB As String
     If ca > cb Then leftA = ca - cb Else leftB = cb - ca
-    PutRow ws, buffer, fill, outRow, Array(status, Mid$(key, 4), DictText(a.Examples, key), ca, DictText(b.Examples, key), cb, _
-        leftA, leftB, DictText(a.Addresses, key), DictText(b.Addresses, key))
+    ' Each counted key has one example and one generated A1 address on that side.
+    If ca > 0 Then
+        rawA = SafeText(CStr(a.Examples(key)))
+        addressA = CStr(a.Addresses(key))
+    End If
+    If cb > 0 Then
+        rawB = SafeText(CStr(b.Examples(key)))
+        addressB = CStr(b.Addresses(key))
+    End If
+    fill = fill + 1
+    buffer(fill, 1) = status
+    buffer(fill, 2) = SafeText(Mid$(key, 4))
+    buffer(fill, 3) = rawA
+    buffer(fill, 4) = ca
+    buffer(fill, 5) = rawB
+    buffer(fill, 6) = cb
+    buffer(fill, 7) = leftA
+    buffer(fill, 8) = leftB
+    buffer(fill, 9) = addressA
+    buffer(fill, 10) = addressB
+    If fill = OUTPUT_CHUNK Then FlushRows ws, buffer, fill, outRow
 End Sub
 
 Private Sub WriteLocations(ByVal ws As Worksheet, ByVal a As CSLCList, ByVal b As CSLCList)
@@ -279,10 +359,6 @@ End Sub
 
 Private Function CountOf(ByVal list As CSLCList, ByVal key As String) As Long
     If list.Counts.Exists(key) Then CountOf = CLng(list.Counts(key))
-End Function
-
-Private Function DictText(ByVal dict As Object, ByVal key As String) As String
-    If dict.Exists(key) Then DictText = CStr(dict(key))
 End Function
 
 Private Function SafeText(ByVal value As String) As String
@@ -404,6 +480,7 @@ Public Function SLC_ReportTests() As String
         sample.AddError "C" & CStr(i), "#N/A"
     Next i
     AssertReport sample.ErrorSamples.Count = 200 And sample.OmittedErrors = 1, "Error bound"
+    AssertReport SLC_ErrorLocations(sample) = "C1 (#N/A), C2 (#N/A), C3 (#N/A) / 생략 198개", "Error positions and total omitted"
     Set a = New CSLCList
     Set b = New CSLCList
     a.IgnoreCase = True: b.IgnoreCase = True
@@ -429,6 +506,7 @@ Public Function SLC_ReportTests() As String
     AssertReport testBook.Worksheets(1).Name = "명단비교_결과", "RC9 compatible sheet name"
     AssertReport testBook.Worksheets(1).Cells(8, 3).Value2 = "첫 목록 원본 값 (예)", "RC9 compatible columns"
     AssertReport InStr(CStr(testBook.Worksheets(1).Cells(6, 2).Value2), "오류 1") > 0, "Excluded errors disclosed"
+    AssertReport InStr(CStr(testBook.Worksheets(1).Cells(6, 4).Value2), "A9 (#N/A)") > 0, "Difference sheet error location"
     For Each ws In testBook.Worksheets
         formulaState = ws.UsedRange.HasFormula
         AssertReport Not IsNull(formulaState), "Mixed formulas in report"
@@ -445,6 +523,23 @@ Public Function SLC_ReportTests() As String
         mTestWritesRemaining = i
         VerifyInjectedRollback testBook, a, b, mTestAbortCode
     Next i
+    testBook.Close SaveChanges:=False
+    Set testBook = Nothing
+    ' Cross the 1,024-row output boundary and reuse a buffer row with the other side absent.
+    Set b = New CSLCList
+    AddTestValue b, "item-1", "B1"
+    AddTestValue b, "item-1", "B2"
+    AddTestValue b, "=only-b", "B3"
+    b.ErrorCount = 1
+    b.AddError "B4", "#REF!"
+    Set testBook = WriteReport(sample, b, 1, 1299, 2)
+    Set ws = testBook.Worksheets(1)
+    AssertReport ws.AutoFilter.Range.Rows.Count = 1302, "All difference rows across output chunks"
+    AssertReport ws.Cells(9, 4).Value2 = 1 And ws.Cells(9, 6).Value2 = 2 And ws.Cells(9, 8).Value2 = 1, "Counts for shared value"
+    AssertReport ws.Cells(1309, 4).Value2 = 0 And ws.Cells(1309, 6).Value2 = 1, "Counts for second-list value after batch boundary"
+    AssertReport CStr(ws.Cells(1309, 3).Value2) = "" And CStr(ws.Cells(1309, 9).Value2) = "", "No stale first-list example or address"
+    AssertReport CStr(ws.Cells(1309, 10).Value2) = "B3" And Not ws.Cells(1309, 5).HasFormula, "Second-list address and safe example"
+    AssertReport InStr(CStr(ws.Cells(6, 4).Value2), "B4 (#REF!)") > 0, "Second-list error location"
     testBook.Close SaveChanges:=False
     Set testBook = Nothing
     Set a = New CSLCList

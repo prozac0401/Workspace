@@ -4,7 +4,6 @@ Option Explicit
 Public Function SLC_Normalize(ByVal v As Variant, Optional ByVal fullEmail As Boolean = False, _
                               Optional ByVal ignoreCase As Boolean = False) As String
     Dim s As String
-    Dim p As Long
     Dim ok As Boolean
     Dim numCanonical As String
 
@@ -27,18 +26,7 @@ Public Function SLC_Normalize(ByVal v As Variant, Optional ByVal fullEmail As Bo
 
     If Len(s) = 0 Then Exit Function
 
-    ' mailto:user@domain -> user@domain
-    If LCase$(Left$(s, 7)) = "mailto:" Then
-        s = Mid$(s, 8)
-        s = NormalizeWhitespace(s)
-    End If
-
-    ' The same explicit rules are frozen with both snapshots.
-    p = InStr(1, s, "@", vbBinaryCompare)
-    If Not fullEmail And p > 1 And p < Len(s) Then
-        s = Left$(s, p - 1)
-        s = NormalizeWhitespace(s)
-    End If
+    If InStr(1, s, "@", vbBinaryCompare) > 0 Then s = EmailComparisonText(s, fullEmail)
 
     ' Numeric text is normalized unless it contains an explicit significant leading zero.
     If Not HasSignificantLeadingZero(s) Then
@@ -51,6 +39,40 @@ Public Function SLC_Normalize(ByVal v As Variant, Optional ByVal fullEmail As Bo
 
     If ignoreCase Then s = LCase$(s)
     SLC_Normalize = "#t:" & s
+End Function
+
+Private Function EmailComparisonText(ByVal text As String, ByVal fullEmail As Boolean) As String
+    Const LOCAL_SYMBOLS As String = "!#$%&'*+/=?^_`{|}~"
+    Dim address As String, localPart As String, domain As String, atPos As Long
+    Dim i As Long, ch As String, code As Long
+
+    ' Only strip mailto: or the domain after the whole cell matches a single address.
+    EmailComparisonText = text
+    address = text
+    If LCase$(Left$(address, 7)) = "mailto:" Then address = Trim$(Mid$(address, 8))
+    atPos = InStr(1, address, "@", vbBinaryCompare)
+    If atPos <= 1 Or atPos >= Len(address) Then Exit Function
+    If InStr(atPos + 1, address, "@", vbBinaryCompare) > 0 Then Exit Function
+    localPart = Left$(address, atPos - 1)
+    domain = Mid$(address, atPos + 1)
+    If Left$(localPart, 1) = "." Or Right$(localPart, 1) = "." Then Exit Function
+    If Left$(domain, 1) Like "[.-]" Or Right$(domain, 1) Like "[.-]" Then Exit Function
+    If InStr(address, "..") > 0 Or InStr(domain, ".-") > 0 Or InStr(domain, "-.") > 0 Then Exit Function
+
+    For i = 1 To Len(address)
+        ch = Mid$(address, i, 1)
+        code = AscW(ch) And &HFFFF&
+        Select Case code
+            Case 45, 46, 48 To 57, 64, 65 To 90, 97 To 122
+                ' Hyphen, dot, ASCII digits/letters or the single @ already checked.
+            Case 0 To 127
+                If i > atPos Or InStr(1, LOCAL_SYMBOLS, ch, vbBinaryCompare) = 0 Then Exit Function
+            Case 128 To 160, &H1680, &H2000 To &H200A, &H2028, &H2029, &H202F, &H205F, &H3000
+                Exit Function
+            ' Non-ASCII text is allowed in both parts of an international address.
+        End Select
+    Next i
+    If fullEmail Then EmailComparisonText = address Else EmailComparisonText = localPart
 End Function
 
 Private Function NormalizeWhitespace(ByVal s As String) As String
@@ -258,6 +280,15 @@ Public Sub SLC_NormalizeTests()
     CheckDifferent SLC_Normalize("user@a.com", True), SLC_Normalize("user@b.com", True), "whole email option"
     CheckEqual SLC_Normalize("1E3"), SLC_Normalize("1e3"), "numeric exponent case"
     CheckEqual SLC_Normalize("user"), SLC_Normalize("mailto: user@a.com"), "mailto"
+    CheckEqual SLC_Normalize("MAILTO: User+tag@intra-net", True), "#t:User+tag@intra-net", "full internal address"
+    CheckEqual SLC_Normalize("홍길동@사내"), "#t:홍길동", "international internal address"
+    CheckEqual SLC_Normalize("발주 @ 서울"), "#t:발주 @ 서울", "ordinary text with at sign"
+    CheckDifferent SLC_Normalize("발주 @ 서울"), SLC_Normalize("발주 @ 부산"), "ordinary text suffix matters"
+    CheckEqual SLC_Normalize("a@host;b@next"), "#t:a@host;b@next", "address list"
+    CheckEqual SLC_Normalize("a@host@next"), "#t:a@host@next", "multiple at signs"
+    CheckEqual SLC_Normalize("Name<a@host>"), "#t:Name<a@host>", "display name"
+    CheckEqual SLC_Normalize("mailto:"), "#t:mailto:", "missing mailto address"
+    CheckEqual SLC_Normalize("mailto:a@host?subject=A", True), "#t:mailto:a@host?subject=A", "mailto with query"
     CheckEqual SLC_Normalize(" 홍길동 "), SLC_Normalize("홍길동"), "trim"
     CheckDifferent SLC_Normalize("홍 길동"), SLC_Normalize("홍길동"), "internal space"
     CheckEqual SLC_Normalize("ＡＢＣ１２３"), SLC_Normalize("ABC123"), "fullwidth ASCII"
